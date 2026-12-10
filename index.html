@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SignSpeak India — Bridging Sign and Speech in Real Time</title>
+
+<meta name="description" content="SignSpeak India is a free, browser-based two-way translator between Indian Sign Language and speech — sign recognition, speech-to-text, translation, and text-to-speech, built for Smart India Hackathon." />
+<meta name="keywords" content="Indian Sign Language, ISL translator, sign language recognition, accessibility, SIH, Smart India Hackathon, speech to text, text to speech, translation" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#050D19" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+<!-- Open Graph — NOTE: og:image/twitter:image need an absolute URL to work on
+     social platforms (e.g. https://you.github.io/repo/assets/og-image.png).
+     Update these two lines after you know your deployed URL. -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="SignSpeak India — Bridging Sign and Speech in Real Time" />
+<meta property="og:description" content="A two-way bridge between Indian Sign Language and speech. Free, runs entirely in the browser." />
+<meta property="og:image" content="assets/og-image.png" />
+
+<!-- Twitter card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SignSpeak India — Bridging Sign and Speech in Real Time" />
+<meta name="twitter:description" content="A two-way bridge between Indian Sign Language and speech. Free, runs entirely in the browser." />
+<meta name="twitter:image" content="assets/og-image.png" />
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body id="top">
+
+<header class="app-header">
+  <div class="header-inner">
+    <a href="#top" class="brand" data-view-target="home">
+      <span class="brand-badge" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">SignSpeak India</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-link active" data-view-target="home">Home</button>
+      <button type="button" class="nav-link" data-view-target="translator" data-switch-tab="sign-to-voice">Live Translator</button>
+      <button type="button" class="nav-link" data-view-target="translator" data-switch-tab="voice-to-sign">Speech to Sign</button>
+      <button type="button" class="nav-link" data-view-target="how">How It Works</button>
+      <button type="button" class="nav-link" id="settingsBtn" aria-label="Settings" title="Train Signs &amp; Settings">Train &amp; Settings</button>
+    </nav>
+
+    <button type="button" class="nav-action-btn" data-view-target="translator" data-switch-tab="sign-to-voice">Open Translator</button>
+  </div>
+</header>
+
+<!-- =========================================================================
+     PAGE 1: HOME VIEW (Matches first screenshot)
+     ========================================================================= -->
+<div class="page-view active" id="view-home">
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Indian Sign Language Accessibility Assistant</span>
+        <h1>Bridging Sign and Speech in Real Time</h1>
+        <p class="hero-desc">
+          SignSpeak India tracks hands, pose, and face directly in your browser using MediaPipe landmarks, matches signs with Dynamic Time Warping, and speaks or replays Indian Sign Language clearly.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary-cta" data-view-target="translator" data-switch-tab="sign-to-voice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Open Live Translator</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn-secondary-cta" data-view-target="translator" data-switch-tab="voice-to-sign">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>English → ISL Playback</span>
+          </button>
+        </div>
+        <div class="hero-meta">
+          <span>Browser-local webcam processing</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span>Dual-hand &amp; pose tracking</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span>Custom sign training ready</span>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <div class="hero-visual-stage" aria-hidden="true">
+          <svg class="hero-hands-svg" viewBox="0 0 560 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="heroGlow" cx="50%" cy="42%" r="54%">
+                <stop offset="0%" stop-color="#16C7E8" stop-opacity="0.22"/>
+                <stop offset="55%" stop-color="#0D3B56" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#050D19" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="boneLeft" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#43D5E8"/>
+                <stop offset="100%" stop-color="#16C7E8"/>
+              </linearGradient>
+              <linearGradient id="boneRight" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#43D5E8"/>
+                <stop offset="100%" stop-color="#16C7E8"/>
+              </linearGradient>
+            </defs>
+            <rect width="560" height="360" fill="#061221"/>
+            <rect width="560" height="360" fill="url(#heroGlow)"/>
+            <g stroke="rgba(80,150,190,0.08)" stroke-width="1">
+              <line x1="0" y1="90" x2="560" y2="90"/>
+              <line x1="0" y1="180" x2="560" y2="180"/>
+              <line x1="0" y1="270" x2="560" y2="270"/>
+              <line x1="140" y1="0" x2="140" y2="360"/>
+              <line x1="280" y1="0" x2="280" y2="360"/>
+              <line x1="420" y1="0" x2="420" y2="360"/>
+            </g>
+            <path d="M135 280 Q280 232 425 280" stroke="rgba(67,213,232,0.22)" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <circle cx="135" cy="280" r="4" fill="#16C7E8" fill-opacity="0.5"/>
+            <circle cx="425" cy="280" r="4" fill="#16C7E8" fill-opacity="0.5"/>
+            <g stroke="url(#boneLeft)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+              <path d="M188 228 L162 204 L144 182 L130 162"/>
+              <path d="M188 228 L174 176 L167 142 L162 114"/>
+              <path d="M188 228 L194 168 L195 130 L195 98"/>
+              <path d="M188 228 L213 174 L221 140 L226 112"/>
+              <path d="M188 228 L230 186 L243 160 L252 138"/>
+              <path d="M162 204 L174 176 L194 168 L213 174 L230 186"/>
+            </g>
+            <g fill="#F4F8FC" stroke="#16C7E8" stroke-width="1.8">
+              <circle cx="188" cy="228" r="4.5"/>
+              <circle cx="162" cy="204" r="3.2"/><circle cx="144" cy="182" r="3"/><circle cx="130" cy="162" r="3.2"/>
+              <circle cx="174" cy="176" r="3.2"/><circle cx="167" cy="142" r="3"/><circle cx="162" cy="114" r="3.2"/>
+              <circle cx="194" cy="168" r="3.2"/><circle cx="195" cy="130" r="3"/><circle cx="195" cy="98" r="3.2"/>
+              <circle cx="213" cy="174" r="3.2"/><circle cx="221" cy="140" r="3"/><circle cx="226" cy="112" r="3.2"/>
+              <circle cx="230" cy="186" r="3.2"/><circle cx="243" cy="160" r="3"/><circle cx="252" cy="138" r="3.2"/>
+            </g>
+            <g stroke="url(#boneRight)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+              <path d="M372 222 L398 198 L416 176 L430 156"/>
+              <path d="M372 222 L386 170 L393 136 L398 108"/>
+              <path d="M372 222 L366 162 L365 124 L365 92"/>
+              <path d="M372 222 L347 168 L339 134 L334 106"/>
+              <path d="M372 222 L330 180 L317 154 L308 132"/>
+              <path d="M398 198 L386 170 L366 162 L347 168 L330 180"/>
+            </g>
+            <g fill="#F4F8FC" stroke="#43D5E8" stroke-width="1.8">
+              <circle cx="372" cy="222" r="4.5"/>
+              <circle cx="398" cy="198" r="3.2"/><circle cx="416" cy="176" r="3"/><circle cx="430" cy="156" r="3.2"/>
+              <circle cx="386" cy="170" r="3.2"/><circle cx="393" cy="136" r="3"/><circle cx="398" cy="108" r="3.2"/>
+              <circle cx="366" cy="162" r="3.2"/><circle cx="365" cy="124" r="3"/><circle cx="365" cy="92" r="3.2"/>
+              <circle cx="347" cy="168" r="3.2"/><circle cx="339" cy="134" r="3"/><circle cx="334" cy="106" r="3.2"/>
+              <circle cx="330" cy="180" r="3.2"/><circle cx="317" cy="154" r="3"/><circle cx="308" cy="132" r="3.2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-visual-overlay">
+          <span class="overlay-kicker">Privacy-First Computer Vision</span>
+          <p class="overlay-caption">Every webcam frame stays on your device. No video is uploaded to external servers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-section" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2>How SignSpeak India Works</h2>
+        <p>Each stage of the communication pipeline is cleanly decoupled so landmark tracking, template matching, translation, and speech output evolve independently.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">01. Browser Vision</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <h3>Holistic Landmark Detection</h3>
+          <p>Uses MediaPipe Tasks Vision in the browser to extract 543 3D landmarks across both hands, pose, and face simultaneously—essential for two-handed ISL signs.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">02. DTW Template Engine</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Honest Deterministic Matching</h3>
+          <p>Compares live rolling landmark windows against per-part tagged reference recordings via Dynamic Time Warping with confidence-margin rejection.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">03. Speech &amp; Translation</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <h3>Two-Way Voice &amp; Playback</h3>
+          <p>Speaks recognized signs in English or Indian languages via Bhashini, Chrome on-device MT, or MyMemory, and replays English sentences as ISL skeletons.</p>
+        </article>
+      </div>
+
+      <div class="library-banner" id="library-banner">
+        <div class="library-banner-copy">
+          <h3>Learn &amp; Train Indian Sign Language Signs</h3>
+          <p>Explore everyday greetings, emergency phrases, and A–Z / 0–10 signs, record custom takes, and manage your JSON training data in the browser.</p>
+        </div>
+        <div class="library-banner-actions">
+          <button type="button" class="btn-library-outline" data-open-settings>Open Sign Trainer</button>
+          <button type="button" class="btn-library-link" data-view-target="how">How It Works Guide</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- =========================================================================
+     PAGE 2: HOW IT WORKS & USER GUIDE VIEW
+     ========================================================================= -->
+<section class="page-view guide-page" id="view-how">
+  <div class="container">
+    <div class="guide-hero">
+      <span class="eyebrow">Simple Architecture &amp; User Guide</span>
+      <h1>How SignSpeak India Works</h1>
+      <p>Everything runs privately in your browser — no video is ever sent to a server. Here is how the translation pipeline works behind the scenes and how to use it in three easy steps.</p>
+    </div>
+
+    <div class="guide-block">
+      <div class="guide-block-head">
+        <h2>The 4-Step Processing Pipeline</h2>
+        <p>From webcam capture to spoken words and reverse sign playback.</p>
+      </div>
+      <div class="guide-grid-2">
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">01. Camera &amp; Landmarks</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <h3>543-Point Browser Tracking</h3>
+          <p>MediaPipe Holistic tracks both hands, upper-body pose, and facial landmarks directly on your device. Left and right hands are identified automatically by proximity to your pose wrists.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">02. Normalization &amp; Tagging</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>Size &amp; Position Independent</h3>
+          <p>Each hand is scaled relative to its own wrist and palm size so signs work near or far from the camera. Only the tagged parts (right hand, left hand, or face) are scored during matching.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">03. DTW Sign Matching</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Dynamic Time Warping</h3>
+          <p>Live hand movements are compared against your saved sign references using DTW, which handles natural differences in signing speed and only accepts a sign if it clearly beats all alternatives.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">04. Translation &amp; Playback</span>
+            <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <h3>Voice Output &amp; Sign Skeletons</h3>
+          <p>Recognized text can be spoken in multiple English voices or translated into 18+ languages (via Bhashini, Chrome on-device AI, or MyMemory). Spoken English plays back as animated sign skeletons.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <div class="guide-block-head">
+        <h2>How to Use SignSpeak India</h2>
+        <p>Quick step-by-step instructions for both translation directions and custom sign training.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">Guide 01</span>
+            <span class="guide-badge">ISL → English</span>
+          </div>
+          <h3>Translate Signs to Speech</h3>
+          <ol class="guide-steps">
+            <li>Open <strong>Live Translator</strong> and allow camera access when prompted.</li>
+            <li>Click <strong>▶ Start Recognizing</strong> and sign clearly in front of the camera.</li>
+            <li>Words build inside <strong>Recognized Output</strong> (you can edit the text freely).</li>
+            <li>Choose an <strong>English Voice</strong> and <strong>Speech Rate</strong>, or pick a target language and click <strong>🔊 Listen</strong>.</li>
+          </ol>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">Guide 02</span>
+            <span class="guide-badge">Speech → ISL</span>
+          </div>
+          <h3>Play Speech as Sign Language</h3>
+          <ol class="guide-steps">
+            <li>Open <strong>Speech to Sign</strong> (or switch to the <strong>English → ISL</strong> tab).</li>
+            <li>Click <strong>🎤 Speak</strong> to use your microphone, or type a sentence using trained words (e.g. <code>HELLO HELP WATER</code>).</li>
+            <li>Check the word chips below the box — cyan chips are ready to animate.</li>
+            <li>Click <strong>▶ Play in Sign Language</strong> to watch the animated sign sequence.</li>
+          </ol>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-top">
+            <span class="feature-step">Guide 03</span>
+            <span class="guide-badge">Train &amp; Data</span>
+          </div>
+          <h3>Train Custom Signs</h3>
+          <ol class="guide-steps">
+            <li>Click <strong>Train &amp; Settings</strong> (the camera stays clear so you can see yourself).</li>
+            <li>Pick a word or add a custom word, then tag <strong>Right hand</strong>, <strong>Left hand</strong>, or <strong>Face</strong>.</li>
+            <li>Choose a <strong>Recording duration</strong> (1.5s–10s) and click <strong>● Record Reference</strong>.</li>
+            <li>Record <strong>2–3 takes</strong> per sign for best accuracy, and back up anytime with <strong>Export JSON</strong>.</li>
+          </ol>
+        </article>
+      </div>
+    </div>
+
+    <div class="library-banner guide-cta-banner">
+      <div class="library-banner-copy">
+        <h3>Ready to Start Translating?</h3>
+        <p>Jump straight into the Live Translator to test sign recognition, try Speech to Sign playback, or record your own signs.</p>
+      </div>
+      <div class="library-banner-actions">
+        <button type="button" class="btn-primary-cta" data-view-target="translator" data-switch-tab="sign-to-voice">
+          <span>Open Live Translator</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn-secondary-cta" data-view-target="translator" data-switch-tab="voice-to-sign">Speech to Sign</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     PAGE 2: LIVE TRANSLATOR WORKSPACE VIEW (Matches second screenshot aesthetic
+     while preserving 100% of existing SignSpeak India functionality)
+     ========================================================================= -->
+<main class="page-view" id="view-translator">
+  <div class="container">
+    <div class="workspace-top-bar">
+      <div class="workspace-title-group">
+        <span class="eyebrow">Unified Browser Holistic Tracking &amp; Two-Way Translation</span>
+        <h1>Live SignSpeak Translator Workspace</h1>
+        <p class="workspace-subtitle">Shared MediaPipe Holistic Landmarker tracks hands, pose, and face directly in your browser for real-time ISL recognition, translation, speech synthesis, and reverse ISL playback.</p>
+      </div>
+
+      <div class="workspace-controls-bar">
+        <div class="tabs" role="tablist" aria-label="Translation direction">
+          <button class="tab-btn active" data-tab="sign-to-voice" role="tab" aria-selected="true">ISL → English</button>
+          <button class="tab-btn" data-tab="voice-to-sign" role="tab" aria-selected="false">English → ISL</button>
+        </div>
+        <button type="button" class="btn-outline-sm" data-open-settings>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>Train &amp; API</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================= PANEL 1: ISL -> ENGLISH ============================= -->
+    <section class="panel active" id="panel-sign-to-voice">
+      <div class="live-grid">
+
+        <!-- Left Card: Camera & Landmarks -->
+        <div class="card live-camera-card">
+          <div class="camera-toolbar">
+            <div class="camera-toolbar-left">
+              <button id="cameraToggleBtn" class="primary">📷 Turn Camera On</button>
+              <button id="matchToggle" class="ghost" disabled>▶ Start Recognizing</button>
+            </div>
+            <div class="camera-meta">
+              <div class="status-line" id="camStatus">Camera off</div>
+            </div>
+          </div>
+
+          <div class="video-wrap">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="overlay" width="640" height="480"></canvas>
+            <div class="camera-off-overlay" id="cameraOffOverlay">
+              <div class="camera-off-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <h4>Camera is Off</h4>
+              <p>Keep your camera off when not in use. Click below whenever you're ready to track hands or record signs.</p>
+              <button type="button" id="cameraOverlayOnBtn" class="primary">📷 Turn Camera On</button>
+            </div>
+          </div>
+
+          <div class="camera-footer-box">
+            <label class="checkline"><input type="checkbox" id="mirrorFixToggle" checked> Mirror fix (fallback — only used if your shoulders aren't visible to the camera)</label>
+            <small class="hint">Hand identity is normally figured out automatically from your pose (much more reliable). This toggle only matters if the camera is framed so tight that your shoulders aren't visible.</small>
+          </div>
+        </div>
+
+        <!-- Right Column: Stacked Recognized Output & Translated Text Cards -->
+        <div class="live-right-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Recognized Output</h3>
+              <button id="clearRecognizedBtn" class="ghost btn-sm">Clear Text</button>
+            </div>
+
+            <div class="live-sign-banner">
+              <div class="status-line" id="liveSignLabel">Currently signing: —</div>
+            </div>
+
+            <textarea id="recognizedText" class="recognized-textarea" placeholder="Recognized signs build up here as you sign — edit or delete freely, it's a normal text box"></textarea>
+
+            <div class="tts-section">
+              <div class="tts-header">
+                <span class="tts-label">Translation &amp; Speech Synthesis</span>
+                <div class="status-line" id="translateSignStatus"></div>
+              </div>
+              <div class="tts-voice-row">
+                <div>
+                  <label for="englishVoiceSelect">English Voice</label>
+                  <select id="englishVoiceSelect" aria-label="English voice"></select>
+                </div>
+                <div>
+                  <label for="speechRateSelect">Speech Rate</label>
+                  <select id="speechRateSelect" aria-label="Speech rate">
+                    <option value="0.75">0.75x (Slow)</option>
+                    <option value="0.9">0.90x (Clear)</option>
+                    <option value="1" selected>1.00x (Normal)</option>
+                    <option value="1.15">1.15x (Brisk)</option>
+                    <option value="1.3">1.30x (Fast)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row action-toolbar">
+                <div class="lang-select-wrap">
+                  <select id="targetLangSign" aria-label="Target language"></select>
+                </div>
+                <button id="listenOgBtn">🔊 Listen (English)</button>
+                <button id="listenTranslatedSignBtn" class="primary">🔊 Listen (Translated)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Translated Text</h3>
+            </div>
+            <textarea id="translatedTextBox" class="translated-textarea" readonly placeholder="Translated text will appear here after you click Listen (Translated)"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================= AI SENTENCE COMPOSER ============================= -->
+      <section class="card composer-section" id="aiSentenceComposerSection" aria-labelledby="composerHeading">
+        <div class="composer-header">
+          <div class="composer-title-group">
+            <span class="eyebrow composer-eyebrow">Gloss Buffer → Natural Language → Speech</span>
+            <h2 id="composerHeading">AI Sentence Composer</h2>
+            <p class="composer-desc">Collects stable recognized signs into an editable gloss sequence without sending camera frames or raw landmarks. Click <strong>Generate Sentence</strong> when your sequence is ready.</p>
+          </div>
+          <div class="composer-live-pill" id="composerLiveIndicator">
+            <span class="live-dot" id="composerLiveDot" aria-hidden="true"></span>
+            <span id="composerLiveText">Live sign: —</span>
+            <span class="conf-badge conf-idle" id="composerLiveConfBadge">Idle</span>
+          </div>
+        </div>
+
+        <div class="composer-grid">
+          <!-- Left: Sentence Buffer & Editable Sign Sequence -->
+          <div class="composer-subcard">
+            <div class="card-head">
+              <div>
+                <h3>Sentence Buffer &amp; Editable Sign Sequence</h3>
+                <span class="status-line" id="bufferPhaseStatus">Buffer idle — sign in front of camera or add glosses below</span>
+              </div>
+              <button type="button" id="markCompleteBtn" class="ghost btn-sm" title="Mark current sign sequence as ready for sentence generation">✓ Complete Sequence</button>
+            </div>
+
+            <div class="buffer-controls-row">
+              <div class="buffer-control-field">
+                <label for="bufferConfidenceSelect">Recognition Threshold</label>
+                <select id="bufferConfidenceSelect" aria-label="Buffer recognition confidence threshold">
+                  <option value="strict">Strict (High confidence)</option>
+                  <option value="balanced" selected>Balanced (Default)</option>
+                  <option value="lenient">Lenient (More recall)</option>
+                </select>
+              </div>
+              <div class="buffer-control-field">
+                <label for="bufferStabilitySelect">Temporal Stability</label>
+                <select id="bufferStabilitySelect" aria-label="Temporal stability frames">
+                  <option value="1">1 prediction (Fast)</option>
+                  <option value="2" selected>2 consecutive (Balanced)</option>
+                  <option value="3">3 consecutive (Steady)</option>
+                </select>
+              </div>
+              <div class="buffer-control-field">
+                <label for="composerTargetLang">Output Language</label>
+                <select id="composerTargetLang" aria-label="Sentence composer output language">
+                  <option value="en" selected>English</option>
+                  <option value="hi">Hindi (Experimental)</option>
+                  <option value="mr">Marathi (Experimental)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="gloss-sequence-box" id="glossSequenceBox" aria-live="polite">
+              <div class="gloss-empty-state" id="glossEmptyState">
+                No signs buffered yet. Start recognition or type glosses below (for example: <code>I WANT WATER PLEASE</code>).
+              </div>
+              <div class="gloss-chip-list" id="glossChipList"></div>
+            </div>
+
+            <div class="manual-gloss-row">
+              <input type="text" id="manualGlossInput" placeholder="Add or correct glosses manually (e.g. MY NAME TANMAY)" aria-label="Add gloss manually" />
+              <button type="button" id="addManualGlossBtn" class="ghost">+ Add Gloss</button>
+            </div>
+            <small class="hint">Click any gloss chip text to edit it inline, use arrows to reorder, or click × to remove. Pauses between signs are preserved until you generate.</small>
+
+            <div class="composer-actions-row">
+              <button type="button" id="composeSentenceBtn" class="primary">✨ Generate Sentence</button>
+              <button type="button" id="regenerateSentenceBtn" class="ghost" disabled>↻ Regenerate</button>
+              <button type="button" id="clearComposerBtn" class="danger">Clear Sentence</button>
+            </div>
+          </div>
+
+          <!-- Right: Generated Sentence & Speech Controls -->
+          <div class="composer-subcard composer-output-card">
+            <div class="card-head">
+              <h3>Generated Sentence</h3>
+              <div class="composer-output-meta">
+                <span class="conf-badge conf-idle" id="composerAiConfBadge" hidden>Confidence: —</span>
+                <span class="status-line" id="composeStatus"></span>
+              </div>
+            </div>
+
+            <div class="composer-error-banner" id="composerErrorBanner" role="alert" hidden></div>
+
+            <div class="composer-clarification-banner" id="composerClarificationBanner" role="status" hidden>
+              <strong>Clarification recommended:</strong>
+              <span id="composerClarificationText"></span>
+            </div>
+
+            <div class="composed-sentence-stage" id="composedSentenceStage">
+              <p class="composed-sentence-placeholder" id="composedSentencePlaceholder">
+                Your generated English sentence will appear here after clicking <strong>Generate Sentence</strong>.
+              </p>
+              <p class="composed-sentence-text" id="composedSentenceText" hidden></p>
+            </div>
+
+            <div class="composer-explanation" id="composerExplanation" hidden></div>
+
+            <div class="composer-verification" id="composerVerification" hidden>
+              <span class="verification-label">Original glosses:</span>
+              <span class="verification-glosses" id="composerOriginalGlosses"></span>
+            </div>
+
+            <div class="composer-tts-row">
+              <button type="button" id="composeSpeakBtn" class="primary" disabled>🔊 Listen to Sentence</button>
+              <button type="button" id="composeStopSpeakBtn" class="ghost" disabled>⏹ Stop Speaking</button>
+              <button type="button" id="composeReplayBtn" class="ghost" disabled>↻ Replay</button>
+            </div>
+
+            <div class="composer-history-wrap" id="composerHistoryWrap" hidden>
+              <div class="composer-history-head">
+                <span>Recent Composed Sentences</span>
+                <button type="button" id="clearHistoryBtn" class="ghost btn-sm">Clear History</button>
+              </div>
+              <div class="composer-history-list" id="composerHistoryList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================= PANEL 2: ENGLISH -> ISL ============================= -->
+    <section class="panel" id="panel-voice-to-sign">
+      <div class="card">
+        <div class="workspace-grid voice-grid">
+          <div class="voice-controls">
+            <div class="card-head">
+              <h3>Your Sentence</h3>
+              <span class="status-line" id="micStatus">Mic idle</span>
+            </div>
+            <div class="row">
+              <button id="micBtn" class="primary">🎤 Speak</button>
+            </div>
+            <textarea id="sentenceInput" class="sentence-textarea" placeholder="Type or speak a sentence using words from your trained vocabulary, e.g. HELLO HELP WATER"></textarea>
+            <div id="wordBreakdown" class="word-breakdown"></div>
+            <div class="row">
+              <button id="playBtn" class="primary">▶ Play in Sign Language</button>
+            </div>
+          </div>
+
+          <div class="playback-panel">
+            <div class="stage-meta">
+              <span class="stage-label">Sign Playback Stage</span>
+              <div class="status-line" id="playbackStatus"></div>
+            </div>
+            <canvas id="playbackStage" width="480" height="320"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="credit">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <div class="footer-brand-lockup">
+          <span class="brand-badge brand-badge-sm" aria-hidden="true">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="footer-title">SignSpeak India</span>
+        </div>
+        <p class="footer-desc">Accessible Indian Sign Language communication interface powered by local browser webcam processing, MediaPipe landmarks, and speech output.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <button type="button" class="footer-link-btn" data-view-target="home">Home</button>
+        <button type="button" class="footer-link-btn" data-view-target="translator" data-switch-tab="sign-to-voice">Live Translator</button>
+        <button type="button" class="footer-link-btn" data-view-target="translator" data-switch-tab="voice-to-sign">Speech to Sign</button>
+        <button type="button" class="footer-link-btn" data-view-target="how">How It Works</button>
+        <button type="button" class="footer-link-btn" data-open-settings>Train New Signs</button>
+        <button type="button" class="footer-link-btn" data-open-settings>Bhashini Settings</button>
+        <button type="button" class="footer-link-btn" data-open-settings>Export / Import JSON</button>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 SignSpeak India. Built for inclusive accessibility.</span>
+      <span>Camera video and hand landmarks remain strictly inside your browser.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================= SETTINGS DRAWER ============================= -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="settingsDrawer" aria-label="Settings">
+  <div class="drawer-header">
+    <div class="drawer-header-top">
+      <h2>Settings</h2>
+      <button type="button" class="drawer-close" aria-label="Close settings" onclick="document.getElementById('drawerBackdrop').click()">✕</button>
+    </div>
+    <p class="desc">Everything below is optional or for training new signs — day-to-day use only needs the two tabs.</p>
+  </div>
+
+  <h3>Bhashini API (optional)</h3>
+  <p class="desc">
+    Government of India's language platform — covers all 22 official Indian languages
+    for translation and speech. Register at
+    <a href="https://bhashini.gov.in/ulca/user/register" target="_blank" rel="noopener">bhashini.gov.in/ulca/user/register</a>,
+    verify your email, then generate a key from "My Profile".
+  </p>
+  <label for="bhashiniUserId">User ID</label>
+  <input type="text" id="bhashiniUserId" placeholder="Your ULCA User ID" />
+  <label for="bhashiniApiKey" class="field-label-spaced">API Key</label>
+  <input type="password" id="bhashiniApiKey" placeholder="Your ULCA API Key" />
+  <div class="row row-spaced">
+    <button id="saveSettingsBtn" class="primary">Save</button>
+    <span class="status-line" id="settingsStatus"></span>
+  </div>
+
+  <hr class="divider">
+  <h3>Train New Signs</h3>
+  <div class="row">
+    <div class="field-grow">
+      <label for="wordSelect">Word</label>
+      <select id="wordSelect"></select>
+    </div>
+    <button id="removeWordBtn" class="danger align-end" title="Remove the selected word from the trainable list (existing recordings for it are kept, not deleted)">Remove word</button>
+  </div>
+  <div class="row">
+    <div class="field-grow">
+      <label for="newWordInput">Add a custom word to the vocabulary</label>
+      <input type="text" id="newWordInput" placeholder="e.g. NAMASTE" />
+    </div>
+    <button id="addWordBtn" class="primary align-end">+ Add word</button>
+  </div>
+  <small class="hint">Custom words are saved in this browser and appear in the dropdown above like any preset word. Removing a word only hides it from this list — any signs already recorded for it are kept, and reappear automatically if you re-add the exact same word later.</small>
+  <hr class="divider">
+  <label class="checkline"><input type="checkbox" id="tagRight" checked> Right hand matters</label>
+  <label class="checkline"><input type="checkbox" id="tagLeft" checked> Left hand matters</label>
+  <label class="checkline"><input type="checkbox" id="tagFace"> Face / head position matters</label>
+  <div class="row row-spaced">
+    <div class="field-grow">
+      <label for="recordDuration">Recording duration</label>
+      <select id="recordDuration">
+        <option value="1500">1.5 seconds (Quick)</option>
+        <option value="2000" selected>2 seconds (Default)</option>
+        <option value="3000">3 seconds</option>
+        <option value="5000">5 seconds</option>
+        <option value="8000">8 seconds</option>
+        <option value="10000">10 seconds</option>
+      </select>
+    </div>
+  </div>
+  <div class="row row-tight">
+    <button id="recordBtn" class="primary" disabled>● Record Reference (2s)</button>
+  </div>
+  <small class="hint">Tag only what's relevant — untagged parts are fully ignored during matching.</small>
+
+  <div class="ref-section">
+    <div class="ref-list" id="refList"><div class="ref-row"><span class="tag-info">Nothing recorded yet</span></div></div>
+  </div>
+
+  <hr class="divider">
+  <h3>Training data</h3>
+  <p class="desc">The same recorded signs power both directions. Export to share with teammates, or back up before clearing.</p>
+  <div class="row">
+    <button id="exportBtn">⬇ Export JSON</button>
+    <label class="file-btn">
+      ⬆ Import JSON
+      <input id="importInput" type="file" accept="application/json" style="display:none;">
+    </label>
+  </div>
+  <div class="row">
+    <button id="clearAllBtn" class="danger">Clear all references</button>
+  </div>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+<script>
+  (() => {
+    const homeView = document.getElementById("view-home");
+    const howView = document.getElementById("view-how");
+    const translatorView = document.getElementById("view-translator");
+    const navButtons = document.querySelectorAll(".main-nav .nav-link");
+
+    function updateActiveNav(targetView, tabName) {
+      navButtons.forEach((btn) => {
+        const v = btn.getAttribute("data-view-target");
+        const t = btn.getAttribute("data-switch-tab");
+        let isActive = false;
+        if (targetView === "home" && v === "home") isActive = true;
+        if (targetView === "how" && v === "how") isActive = true;
+        if (targetView === "translator" && v === "translator" && t === tabName) isActive = true;
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    function showView(viewName, tabName) {
+      const isHome = viewName === "home";
+      const isHow = viewName === "how";
+      const isTranslator = viewName === "translator";
+
+      homeView.classList.toggle("active", isHome);
+      if (howView) howView.classList.toggle("active", isHow);
+      translatorView.classList.toggle("active", isTranslator);
+
+      let activeTab = tabName;
+      if (isTranslator) {
+        if (!activeTab) {
+          const current = document.querySelector(".tab-btn.active");
+          activeTab = current ? current.dataset.tab : "sign-to-voice";
+        }
+        const tabBtn = document.querySelector(`.tab-btn[data-tab="${activeTab}"]`);
+        if (tabBtn) tabBtn.click();
+        const vid = document.getElementById("video");
+        if (vid && vid.srcObject && vid.paused) vid.play().catch(() => {});
+      }
+
+      updateActiveNav(viewName, activeTab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-view-target]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = el.getAttribute("data-view-target");
+        const tab = el.getAttribute("data-switch-tab");
+        showView(target, tab);
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (translatorView.classList.contains("active")) {
+          updateActiveNav("translator", btn.dataset.tab);
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-open-settings]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const settingsBtn = document.getElementById("settingsBtn");
+        if (settingsBtn) settingsBtn.click();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

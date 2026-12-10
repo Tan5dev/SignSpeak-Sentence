@@ -1,0 +1,11 @@
+{
+  "name": "SignSpeak India",
+  "description": "SignSpeak India is a browser-based two-way translator between Indian Sign Language and speech with MediaPipe landmark tracking, translation, and speech synthesis.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

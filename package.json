@@ -1,0 +1,16 @@
+{
+  "name": "signspeak-india",
+  "version": "1.0.0",
+  "description": "SignSpeak India — Two-Way Indian Sign Language (ISL) Translator",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check services/gemini-sentence.js && node --check js/main.js",
+    "lint": "node --check server.js && node --check services/gemini-sentence.js && node --check js/config.js && node --check js/storage.js && node --check js/recognition.js && node --check js/translate.js && node --check js/speech.js && node --check js/playback.js && node --check js/sentence-buffer.js && node --check js/sentence-composer.js && node --check js/main.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "express": "^5.3.0"
+  }
+}
