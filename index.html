@@ -395,15 +395,53 @@
         <div class="live-right-col">
           <div class="card">
             <div class="card-head">
-              <h3>Recognized Output</h3>
-              <button id="clearRecognizedBtn" class="ghost btn-sm">Clear Text</button>
+              <h3>Recognized Output &amp; Sentence Composer</h3>
+              <div class="composer-output-meta">
+                <span class="conf-badge conf-idle" id="recognizedWordCountBadge">0 words</span>
+                <button id="clearRecognizedBtn" class="ghost btn-sm">Clear Text</button>
+              </div>
             </div>
 
             <div class="live-sign-banner">
               <div class="status-line" id="liveSignLabel">Currently signing: —</div>
             </div>
 
-            <textarea id="recognizedText" class="recognized-textarea" placeholder="Recognized signs build up here as you sign — edit or delete freely, it's a normal text box"></textarea>
+            <textarea id="recognizedText" class="recognized-textarea" placeholder="Recognized signs build up here as you sign — edit, type, or delete words freely, then click Generate Sentence"></textarea>
+
+            <div class="inline-composer-section" aria-live="polite">
+              <div class="composer-actions-row">
+                <button type="button" id="composeSentenceBtn" class="primary" disabled>✨ Generate Sentence</button>
+                <button type="button" id="regenerateSentenceBtn" class="ghost" disabled>↻ Regenerate</button>
+                <span class="conf-badge conf-idle" id="composerAiConfBadge" hidden>Confidence: —</span>
+                <span class="status-line" id="composeStatus"></span>
+              </div>
+
+              <div class="composer-error-banner" id="composerErrorBanner" role="alert" hidden></div>
+
+              <div class="composer-clarification-banner" id="composerClarificationBanner" role="status" hidden>
+                <strong>Clarification recommended:</strong>
+                <span id="composerClarificationText"></span>
+              </div>
+
+              <div class="composed-sentence-stage composed-sentence-stage-compact" id="composedSentenceStage">
+                <p class="composed-sentence-placeholder" id="composedSentencePlaceholder">
+                  Your natural English sentence will appear here after clicking <strong>Generate Sentence</strong>.
+                </p>
+                <p class="composed-sentence-text" id="composedSentenceText" hidden></p>
+              </div>
+
+              <div class="composer-explanation" id="composerExplanation" hidden></div>
+
+              <div class="composer-verification" id="composerVerification" hidden>
+                <span class="verification-label">Original glosses:</span>
+                <span class="verification-glosses" id="composerOriginalGlosses"></span>
+              </div>
+
+              <div class="composer-tts-row">
+                <button type="button" id="composeSpeakBtn" class="ghost" disabled>🔊 Listen to Sentence</button>
+                <button type="button" id="composeStopSpeakBtn" class="ghost" disabled>⏹ Stop</button>
+              </div>
+            </div>
 
             <div class="tts-section">
               <div class="tts-header">
@@ -445,130 +483,6 @@
         </div>
 
       </div>
-
-      <!-- ============================= AI SENTENCE COMPOSER ============================= -->
-      <section class="card composer-section" id="aiSentenceComposerSection" aria-labelledby="composerHeading">
-        <div class="composer-header">
-          <div class="composer-title-group">
-            <span class="eyebrow composer-eyebrow">Gloss Buffer → Natural Language → Speech</span>
-            <h2 id="composerHeading">AI Sentence Composer</h2>
-            <p class="composer-desc">Collects stable recognized signs into an editable gloss sequence without sending camera frames or raw landmarks. Click <strong>Generate Sentence</strong> when your sequence is ready.</p>
-          </div>
-          <div class="composer-live-pill" id="composerLiveIndicator">
-            <span class="live-dot" id="composerLiveDot" aria-hidden="true"></span>
-            <span id="composerLiveText">Live sign: —</span>
-            <span class="conf-badge conf-idle" id="composerLiveConfBadge">Idle</span>
-          </div>
-        </div>
-
-        <div class="composer-grid">
-          <!-- Left: Sentence Buffer & Editable Sign Sequence -->
-          <div class="composer-subcard">
-            <div class="card-head">
-              <div>
-                <h3>Sentence Buffer &amp; Editable Sign Sequence</h3>
-                <span class="status-line" id="bufferPhaseStatus">Buffer idle — sign in front of camera or add glosses below</span>
-              </div>
-              <div class="composer-output-meta">
-                <span class="conf-badge conf-idle" id="bufferWordCountBadge">0 words</span>
-                <button type="button" id="markCompleteBtn" class="ghost btn-sm" title="Mark current sign sequence as ready for sentence generation">✓ Complete Sequence</button>
-              </div>
-            </div>
-
-            <div class="buffer-controls-row">
-              <div class="buffer-control-field">
-                <label for="bufferConfidenceSelect">Recognition Threshold</label>
-                <select id="bufferConfidenceSelect" aria-label="Buffer recognition confidence threshold">
-                  <option value="strict">Strict (High confidence)</option>
-                  <option value="balanced" selected>Balanced (Default)</option>
-                  <option value="lenient">Lenient (More recall)</option>
-                </select>
-              </div>
-              <div class="buffer-control-field">
-                <label for="bufferStabilitySelect">Temporal Stability</label>
-                <select id="bufferStabilitySelect" aria-label="Temporal stability frames">
-                  <option value="1" selected>1 prediction (Immediate)</option>
-                  <option value="2">2 consecutive (Balanced)</option>
-                  <option value="3">3 consecutive (Steady)</option>
-                </select>
-              </div>
-              <div class="buffer-control-field">
-                <label for="composerTargetLang">Output Language</label>
-                <select id="composerTargetLang" aria-label="Sentence composer output language">
-                  <option value="en" selected>English</option>
-                  <option value="hi">Hindi (Experimental)</option>
-                  <option value="mr">Marathi (Experimental)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="gloss-sequence-box" id="glossSequenceBox" aria-live="polite">
-              <div class="gloss-empty-state" id="glossEmptyState">
-                No signs buffered yet. Start recognition or type glosses below (for example: <code>I WANT WATER PLEASE</code>).
-              </div>
-              <div class="gloss-chip-list" id="glossChipList"></div>
-            </div>
-
-            <div class="manual-gloss-row">
-              <input type="text" id="manualGlossInput" placeholder="Add or correct glosses manually (e.g. MY NAME TANMAY)" aria-label="Add gloss manually" />
-              <button type="button" id="addManualGlossBtn" class="ghost">+ Add Gloss</button>
-            </div>
-            <small class="hint">Click any gloss chip text to edit it inline, use arrows to reorder, or click × to remove. Pauses between signs are preserved until you generate.</small>
-
-            <div class="composer-actions-row">
-              <button type="button" id="composeSentenceBtn" class="primary">✨ Generate Sentence</button>
-              <button type="button" id="regenerateSentenceBtn" class="ghost" disabled>↻ Regenerate</button>
-              <button type="button" id="clearComposerBtn" class="danger">Clear Sentence</button>
-            </div>
-          </div>
-
-          <!-- Right: Generated Sentence & Speech Controls -->
-          <div class="composer-subcard composer-output-card">
-            <div class="card-head">
-              <h3>Generated Sentence</h3>
-              <div class="composer-output-meta">
-                <span class="conf-badge conf-idle" id="composerAiConfBadge" hidden>Confidence: —</span>
-                <span class="status-line" id="composeStatus"></span>
-              </div>
-            </div>
-
-            <div class="composer-error-banner" id="composerErrorBanner" role="alert" hidden></div>
-
-            <div class="composer-clarification-banner" id="composerClarificationBanner" role="status" hidden>
-              <strong>Clarification recommended:</strong>
-              <span id="composerClarificationText"></span>
-            </div>
-
-            <div class="composed-sentence-stage" id="composedSentenceStage">
-              <p class="composed-sentence-placeholder" id="composedSentencePlaceholder">
-                Your generated English sentence will appear here after clicking <strong>Generate Sentence</strong>.
-              </p>
-              <p class="composed-sentence-text" id="composedSentenceText" hidden></p>
-            </div>
-
-            <div class="composer-explanation" id="composerExplanation" hidden></div>
-
-            <div class="composer-verification" id="composerVerification" hidden>
-              <span class="verification-label">Original glosses:</span>
-              <span class="verification-glosses" id="composerOriginalGlosses"></span>
-            </div>
-
-            <div class="composer-tts-row">
-              <button type="button" id="composeSpeakBtn" class="primary" disabled>🔊 Listen to Sentence</button>
-              <button type="button" id="composeStopSpeakBtn" class="ghost" disabled>⏹ Stop Speaking</button>
-              <button type="button" id="composeReplayBtn" class="ghost" disabled>↻ Replay</button>
-            </div>
-
-            <div class="composer-history-wrap" id="composerHistoryWrap" hidden>
-              <div class="composer-history-head">
-                <span>Recent Composed Sentences</span>
-                <button type="button" id="clearHistoryBtn" class="ghost btn-sm">Clear History</button>
-              </div>
-              <div class="composer-history-list" id="composerHistoryList"></div>
-            </div>
-          </div>
-        </div>
-      </section>
     </section>
 
     <!-- ============================= PANEL 2: ENGLISH -> ISL ============================= -->

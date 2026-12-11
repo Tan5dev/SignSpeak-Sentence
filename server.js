@@ -53,10 +53,17 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API route not found", code: "NOT_FOUND" });
 });
 
-app.use(express.static(__dirname));
+app.use(express.static(__dirname, {
+  setHeaders: (res, filePath) => {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    }
+  }
+}));
 
 app.use((req, res, next) => {
   if (req.method === "GET" && !path.extname(req.path)) {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     return res.sendFile(path.join(__dirname, "index.html"));
   }
   next();

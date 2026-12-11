@@ -204,6 +204,9 @@ export function createSentenceBuffer(options = {}) {
       return { added: false };
     }
 
+    if (nullSince !== null && now - nullSince >= pauseResetMs) {
+      allowSameWordRepeat = true;
+    }
     nullSince = null;
     if (normalizedWord === candidateWord) {
       candidateCount += 1;

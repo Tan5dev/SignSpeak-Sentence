@@ -24,8 +24,7 @@ import {
   ENGLISH_LOCALE_PRESETS, getEnglishVoices, onVoicesChanged
 } from "./speech.js";
 import { createPlaybackEngine } from "./playback.js";
-import { createSentenceBuffer } from "./sentence-buffer.js";
-import { composeSentence, createSentenceHistory } from "./sentence-composer.js";
+import { composeSentence } from "./sentence-composer.js";
 
 /* =============================================================================
    STATE
@@ -257,7 +256,6 @@ const liveSignLabel = document.getElementById("liveSignLabel");
 // and so a null (no-match) reset lets the *same* sign be appended again
 // after a brief pause — e.g. fingerspelling a double letter like "EE".
 let lastRecognizedWord = null;
-let sentenceBuffer = null;
 
 const engine = createRecognitionEngine({
   videoEl: document.getElementById("video"),
@@ -265,28 +263,20 @@ const engine = createRecognitionEngine({
   getReferences: () => references,
   onReferencesChange: (refs) => { references = refs; saveReferences(references); refreshRefList(); },
   onStatus: (text, kind) => { camStatus.textContent = text; camStatus.className = "status-line " + (kind || ""); },
-  onMatch: (word, dist, details) => {
-    if (details === null) {
-      sentenceBuffer?.resetLiveIndicator();
+  onMatch: (word, _dist, details) => {
+    if (details === null || !word) {
       lastRecognizedWord = null;
       liveSignLabel.textContent = "Currently signing: —";
       liveSignLabel.className = "status-line";
       return;
     }
 
-    const predictionDetails = (details && typeof details === "object") ? details : { dist };
-    sentenceBuffer?.pushPrediction(word, predictionDetails);
-
     if (word === lastRecognizedWord) return;
     lastRecognizedWord = word;
-    if (word) {
-      liveSignLabel.textContent = "Currently signing: " + word;
-      liveSignLabel.className = "status-line ok";
-      recognizedText.value += word + " ";
-    } else {
-      liveSignLabel.textContent = "Currently signing: —";
-      liveSignLabel.className = "status-line";
-    }
+    liveSignLabel.textContent = "Currently signing: " + word;
+    liveSignLabel.className = "status-line ok";
+    recognizedText.value += word + " ";
+    syncRecognizedComposerUi();
   }
 });
 
@@ -402,9 +392,6 @@ matchToggle.addEventListener("click", () => {
     engine.startMatching();
     matchToggle.textContent = "■ Stop Recognizing";
   }
-  if (sentenceBuffer) {
-    renderSentenceBuffer(sentenceBuffer.getSnapshot());
-  }
 });
 
 const recordDurationSelect = document.getElementById("recordDuration");
@@ -433,9 +420,15 @@ recordBtn.addEventListener("click", async () => {
   recordBtn.disabled = false;
 });
 
-// --- Recognized Text box: clear + the two "listen" actions ------------------
+// --- Recognized Text box: clear + listen actions -------------------------
 document.getElementById("clearRecognizedBtn").addEventListener("click", () => {
+  stopSpeaking();
+  isComposerSpeaking = false;
+  if (composeAbortController) composeAbortController.abort();
   recognizedText.value = "";
+  lastRecognizedWord = null;
+  clearComposerOutputDisplay();
+  syncRecognizedComposerUi();
 });
 
 const englishVoiceSelect = document.getElementById("englishVoiceSelect");
@@ -516,13 +509,23 @@ function getEnglishSpeechOptions() {
   return { localeOverride: locale, rate };
 }
 
+function getActiveEnglishOutputText() {
+  const currentGlossString = getRecognizedGlosses().join(" ");
+  if (lastComposedResult?.translatedSentence && lastComposedInputText === currentGlossString) {
+    return lastComposedResult.translatedSentence.trim();
+  }
+  return recognizedText.value.trim();
+}
+
 document.getElementById("listenOgBtn").addEventListener("click", () => {
+  const text = getActiveEnglishOutputText();
+  if (!text) return;
   const opts = getEnglishSpeechOptions();
-  speak(recognizedText.value.trim(), opts.localeOverride || "en-IN", "en", apiSettings, opts);
+  speak(text, opts.localeOverride || "en-IN", "en", apiSettings, opts);
 });
 
 document.getElementById("listenTranslatedSignBtn").addEventListener("click", async () => {
-  const text = recognizedText.value.trim();
+  const text = getActiveEnglishOutputText();
   const status = document.getElementById("translateSignStatus");
   const translatedBox = document.getElementById("translatedTextBox");
   if (!text) { status.textContent = "Nothing to translate yet"; status.className = "status-line warn"; return; }
@@ -607,24 +610,11 @@ document.getElementById("playBtn").addEventListener("click", async () => {
 });
 
 /* =============================================================================
-   AI SENTENCE COMPOSER (Sentence Buffer + Gemini Gloss-to-Sentence + TTS)
+   SENTENCE COMPOSER (Integrated into Recognized Output + Gemini + TTS)
    ============================================================================= */
-const composerLiveDot = document.getElementById("composerLiveDot");
-const composerLiveText = document.getElementById("composerLiveText");
-const composerLiveConfBadge = document.getElementById("composerLiveConfBadge");
-const bufferPhaseStatus = document.getElementById("bufferPhaseStatus");
-const bufferWordCountBadge = document.getElementById("bufferWordCountBadge");
-const markCompleteBtn = document.getElementById("markCompleteBtn");
-const bufferConfidenceSelect = document.getElementById("bufferConfidenceSelect");
-const bufferStabilitySelect = document.getElementById("bufferStabilitySelect");
-const composerTargetLang = document.getElementById("composerTargetLang");
-const glossEmptyState = document.getElementById("glossEmptyState");
-const glossChipList = document.getElementById("glossChipList");
-const manualGlossInput = document.getElementById("manualGlossInput");
-const addManualGlossBtn = document.getElementById("addManualGlossBtn");
+const recognizedWordCountBadge = document.getElementById("recognizedWordCountBadge");
 const composeSentenceBtn = document.getElementById("composeSentenceBtn");
 const regenerateSentenceBtn = document.getElementById("regenerateSentenceBtn");
-const clearComposerBtn = document.getElementById("clearComposerBtn");
 const composerAiConfBadge = document.getElementById("composerAiConfBadge");
 const composeStatus = document.getElementById("composeStatus");
 const composerErrorBanner = document.getElementById("composerErrorBanner");
@@ -637,19 +627,21 @@ const composerVerification = document.getElementById("composerVerification");
 const composerOriginalGlosses = document.getElementById("composerOriginalGlosses");
 const composeSpeakBtn = document.getElementById("composeSpeakBtn");
 const composeStopSpeakBtn = document.getElementById("composeStopSpeakBtn");
-const composeReplayBtn = document.getElementById("composeReplayBtn");
-const composerHistoryWrap = document.getElementById("composerHistoryWrap");
-const composerHistoryList = document.getElementById("composerHistoryList");
-const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-
-const BUFFER_CONF_KEY = "signspeak_buffer_conf";
-const BUFFER_STABILITY_KEY = "signspeak_buffer_stability";
-const sentenceHistory = createSentenceHistory();
 
 let isComposing = false;
 let isComposerSpeaking = false;
 let composeAbortController = null;
 let lastComposedResult = null;
+let lastComposedInputText = "";
+
+function getRecognizedGlosses() {
+  return (recognizedText?.value || "")
+    .trim()
+    .toUpperCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 40);
+}
 
 function formatConfLabel(level) {
   if (level === "high") return "High";
@@ -668,13 +660,15 @@ function setBadgeStyle(el, level, text) {
   el.textContent = text;
 }
 
-function syncComposerActionStates(snapshot) {
-  const count = snapshot.items.length;
-  const hasGlosses = snapshot.glosses.length > 0;
-  if (bufferWordCountBadge) {
+function syncRecognizedComposerUi() {
+  const glosses = getRecognizedGlosses();
+  const count = glosses.length;
+  const hasGlosses = count > 0;
+
+  if (recognizedWordCountBadge) {
     setBadgeStyle(
-      bufferWordCountBadge,
-      count > 0 ? "high" : "idle",
+      recognizedWordCountBadge,
+      hasGlosses ? "high" : "idle",
       `${count} ${count === 1 ? "word" : "words"}`
     );
   }
@@ -686,236 +680,14 @@ function syncComposerActionStates(snapshot) {
   if (regenerateSentenceBtn) {
     regenerateSentenceBtn.disabled = !hasGlosses || !lastComposedResult || isComposing;
   }
-  if (markCompleteBtn) {
-    markCompleteBtn.disabled = !hasGlosses || snapshot.manuallyCompleted || isComposing;
-  }
-  if (clearComposerBtn) {
-    clearComposerBtn.disabled = (!hasGlosses && !lastComposedResult) || isComposing;
-  }
   const hasSentence = Boolean(lastComposedResult && lastComposedResult.translatedSentence);
   if (composeSpeakBtn) composeSpeakBtn.disabled = !hasSentence;
-  if (composeReplayBtn) composeReplayBtn.disabled = !hasSentence;
   if (composeStopSpeakBtn) composeStopSpeakBtn.disabled = !isComposerSpeaking;
-}
-
-function renderGlossChips(snapshot) {
-  if (!glossChipList || !glossEmptyState) return;
-  glossChipList.innerHTML = "";
-  const items = snapshot.items;
-  glossEmptyState.hidden = items.length > 0;
-
-  items.forEach((item, index) => {
-    const chip = document.createElement("div");
-    chip.className = "gloss-chip";
-
-    const dot = document.createElement("span");
-    dot.className = `gloss-conf-dot ${item.confidence}`;
-    const distInfo = typeof item.dist === "number" ? ` (distance ${item.dist.toFixed(2)})` : "";
-    dot.title = `Recognition confidence: ${formatConfLabel(item.confidence)}${distInfo}`;
-    chip.appendChild(dot);
-
-    const labelBtn = document.createElement("button");
-    labelBtn.type = "button";
-    labelBtn.className = "gloss-label-btn";
-    labelBtn.textContent = item.gloss;
-    labelBtn.title = "Click to edit this gloss";
-    labelBtn.addEventListener("click", () => {
-      const input = document.createElement("input");
-      input.type = "text";
-      input.className = "gloss-inline-input";
-      input.value = item.gloss;
-      input.setAttribute("aria-label", `Edit gloss ${item.gloss}`);
-
-      let committed = false;
-      const commit = () => {
-        if (committed) return;
-        committed = true;
-        sentenceBuffer.updateGloss(item.id, input.value);
-      };
-      const cancel = () => {
-        if (committed) return;
-        committed = true;
-        renderSentenceBuffer(sentenceBuffer.getSnapshot());
-      };
-
-      input.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") {
-          ev.preventDefault();
-          commit();
-        } else if (ev.key === "Escape") {
-          ev.preventDefault();
-          cancel();
-        }
-      });
-      input.addEventListener("blur", commit);
-      chip.replaceChild(input, labelBtn);
-      input.focus();
-      input.select();
-    });
-    chip.appendChild(labelBtn);
-
-    if (item.source !== "recognized") {
-      const src = document.createElement("span");
-      src.className = "gloss-source-tag";
-      src.textContent = item.source === "manual" ? "Manual" : "Edited";
-      chip.appendChild(src);
-    }
-
-    if (index > 0) {
-      const leftBtn = document.createElement("button");
-      leftBtn.type = "button";
-      leftBtn.className = "gloss-chip-btn";
-      leftBtn.textContent = "←";
-      leftBtn.title = "Move left";
-      leftBtn.setAttribute("aria-label", `Move ${item.gloss} left`);
-      leftBtn.addEventListener("click", () => sentenceBuffer.moveItem(item.id, -1));
-      chip.appendChild(leftBtn);
-    }
-
-    if (index < items.length - 1) {
-      const rightBtn = document.createElement("button");
-      rightBtn.type = "button";
-      rightBtn.className = "gloss-chip-btn";
-      rightBtn.textContent = "→";
-      rightBtn.title = "Move right";
-      rightBtn.setAttribute("aria-label", `Move ${item.gloss} right`);
-      rightBtn.addEventListener("click", () => sentenceBuffer.moveItem(item.id, 1));
-      chip.appendChild(rightBtn);
-    }
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "gloss-chip-btn remove";
-    removeBtn.textContent = "×";
-    removeBtn.title = `Remove ${item.gloss}`;
-    removeBtn.setAttribute("aria-label", `Remove ${item.gloss}`);
-    removeBtn.addEventListener("click", () => sentenceBuffer.removeItem(item.id));
-    chip.appendChild(removeBtn);
-
-    glossChipList.appendChild(chip);
-  });
-}
-
-function renderLiveIndicator(snapshot) {
-  if (!composerLiveDot || !composerLiveText || !composerLiveConfBadge) return;
-  const live = snapshot.liveCandidate;
-  composerLiveDot.classList.remove("active", "paused");
-
-  if (!engine.isMatching) {
-    composerLiveText.textContent = "Live sign: —";
-    setBadgeStyle(composerLiveConfBadge, "idle", snapshot.phase === "paused" ? "Paused" : "Idle");
-    if (snapshot.phase === "paused") composerLiveDot.classList.add("paused");
-    return;
-  }
-
-  if (!live) {
-    if (snapshot.phase === "paused") {
-      composerLiveDot.classList.add("paused");
-      composerLiveText.textContent = "Paused between signs — ready for next sign";
-      setBadgeStyle(composerLiveConfBadge, "idle", "Paused");
-    } else {
-      composerLiveDot.classList.add("active");
-      composerLiveText.textContent = "Listening for sign…";
-      setBadgeStyle(composerLiveConfBadge, "idle", "Scanning");
-    }
-    return;
-  }
-
-  composerLiveDot.classList.add("active");
-  const confWord = formatConfLabel(live.confidence);
-  if (live.status === "stabilizing") {
-    composerLiveText.textContent = `Detecting: ${live.word} (${live.progress}/${live.required})`;
-    setBadgeStyle(composerLiveConfBadge, live.confidence, `${confWord} conf`);
-  } else if (live.status === "held-duplicate") {
-    composerLiveText.textContent = `Holding: ${live.word} (pause briefly to repeat)`;
-    setBadgeStyle(composerLiveConfBadge, live.confidence, `${confWord} conf`);
-  } else if (live.status === "below-threshold") {
-    composerLiveText.textContent = `Weak match ignored: ${live.word}`;
-    setBadgeStyle(composerLiveConfBadge, "low", "Below threshold");
-  } else if (live.status === "unconfirmed") {
-    composerLiveText.textContent = `Candidate: ${live.word} (unconfirmed)`;
-    setBadgeStyle(composerLiveConfBadge, live.confidence, `${confWord} conf`);
-  } else {
-    composerLiveText.textContent = `Buffered: ${live.word}`;
-    setBadgeStyle(composerLiveConfBadge, live.confidence, `${confWord} conf`);
-  }
-}
-
-function renderPhaseStatus(snapshot) {
-  if (!bufferPhaseStatus) return;
-  const count = snapshot.items.length;
-  bufferPhaseStatus.className = "status-line";
-  if (snapshot.phase === "ready") {
-    bufferPhaseStatus.textContent = `Sequence ready (${count} gloss${count === 1 ? "" : "es"}) — click Generate Sentence`;
-    bufferPhaseStatus.classList.add("ok");
-  } else if (snapshot.phase === "paused") {
-    bufferPhaseStatus.textContent = `Paused between signs (${count} buffered) — keep signing or click Generate Sentence`;
-    bufferPhaseStatus.classList.add("warn");
-  } else if (snapshot.phase === "collecting") {
-    bufferPhaseStatus.textContent = `Collecting signs (${count} buffered) — pauses are kept until you generate`;
-  } else if (snapshot.phase === "detecting") {
-    bufferPhaseStatus.textContent = "Stabilizing incoming sign prediction…";
-  } else {
-    bufferPhaseStatus.textContent = "Buffer idle — sign in front of camera or add glosses below";
-  }
-}
-
-function renderSentenceBuffer(snapshot) {
-  renderLiveIndicator(snapshot);
-  renderPhaseStatus(snapshot);
-  renderGlossChips(snapshot);
-  syncComposerActionStates(snapshot);
-}
-
-const savedBufferConf = localStorage.getItem(BUFFER_CONF_KEY) || "balanced";
-const savedBufferStability = Number(localStorage.getItem(BUFFER_STABILITY_KEY)) || 1;
-if (bufferConfidenceSelect) bufferConfidenceSelect.value = savedBufferConf;
-if (bufferStabilitySelect) bufferStabilitySelect.value = String(savedBufferStability);
-
-sentenceBuffer = createSentenceBuffer({
-  confidencePreset: savedBufferConf,
-  stabilityCount: savedBufferStability,
-  onChange: renderSentenceBuffer
-});
-
-function renderComposerHistory() {
-  if (!composerHistoryWrap || !composerHistoryList) return;
-  const entries = sentenceHistory.list();
-  composerHistoryWrap.hidden = entries.length === 0;
-  composerHistoryList.innerHTML = "";
-  entries.forEach((entry) => {
-    const row = document.createElement("div");
-    row.className = "composer-history-item";
-
-    const copy = document.createElement("div");
-    copy.className = "composer-history-copy";
-
-    const sent = document.createElement("div");
-    sent.className = "composer-history-sentence";
-    sent.textContent = entry.translatedSentence;
-
-    const glosses = document.createElement("div");
-    glosses.className = "composer-history-glosses";
-    glosses.textContent = (entry.originalGlosses || []).join(" → ");
-
-    copy.append(sent, glosses);
-
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "ghost btn-sm";
-    speakBtn.textContent = "🔊";
-    speakBtn.title = "Listen to saved sentence";
-    speakBtn.addEventListener("click", () => {
-      speakSentenceText(entry.translatedSentence, entry.targetLanguage || "en");
-    });
-
-    row.append(copy, speakBtn);
-    composerHistoryList.appendChild(row);
-  });
 }
 
 function clearComposerOutputDisplay() {
   lastComposedResult = null;
+  lastComposedInputText = "";
   if (composerErrorBanner) {
     composerErrorBanner.hidden = true;
     composerErrorBanner.textContent = "";
@@ -940,8 +712,9 @@ function clearComposerOutputDisplay() {
   }
 }
 
-function renderCompositionResult(result) {
+function renderCompositionResult(result, inputGlosses = []) {
   lastComposedResult = result;
+  lastComposedInputText = inputGlosses.join(" ");
   if (composerErrorBanner) {
     composerErrorBanner.hidden = true;
     composerErrorBanner.textContent = "";
@@ -961,7 +734,7 @@ function renderCompositionResult(result) {
   }
   if (composerClarificationBanner && composerClarificationText) {
     if (result.needsClarification) {
-      composerClarificationText.textContent = result.explanation || "Sequence appears incomplete or ambiguous — verify or edit glosses before speaking.";
+      composerClarificationText.textContent = result.explanation || "Sequence appears incomplete or ambiguous — verify or edit recognized words before speaking.";
       composerClarificationBanner.hidden = false;
     } else {
       composerClarificationBanner.hidden = true;
@@ -983,13 +756,12 @@ function renderCompositionResult(result) {
     composeStatus.textContent = "Sentence ready";
     composeStatus.className = "status-line ok";
   }
-  renderComposerHistory();
-  syncComposerActionStates(sentenceBuffer.getSnapshot());
+  syncRecognizedComposerUi();
 }
 
 async function runSentenceComposition() {
-  const snapshot = sentenceBuffer.getSnapshot();
-  if (snapshot.glosses.length === 0) return;
+  const glosses = getRecognizedGlosses();
+  if (glosses.length === 0) return;
 
   if (composeAbortController) {
     composeAbortController.abort();
@@ -1005,23 +777,19 @@ async function runSentenceComposition() {
     composeStatus.textContent = "Composing with Gemini…";
     composeStatus.className = "status-line";
   }
-  syncComposerActionStates(snapshot);
+  syncRecognizedComposerUi();
 
   try {
-    const targetLanguage = composerTargetLang ? composerTargetLang.value : "en";
-    const recognitionConfidence = snapshot.items.map((it) => it.confidence);
     const result = await composeSentence({
-      glosses: snapshot.glosses,
-      targetLanguage,
-      context: { recognitionConfidence },
+      glosses,
+      targetLanguage: "en",
       signal: composeAbortController.signal
     });
-    sentenceHistory.add(result);
-    renderCompositionResult(result);
+    renderCompositionResult(result, glosses);
   } catch (err) {
     if (err?.name === "AbortError") return;
     if (composerErrorBanner) {
-      composerErrorBanner.textContent = err?.message || "Failed to generate sentence. Your recognized glosses are preserved.";
+      composerErrorBanner.textContent = err?.message || "Failed to generate sentence. Your recognized text above is preserved.";
       composerErrorBanner.hidden = false;
     }
     if (composeStatus) {
@@ -1031,7 +799,7 @@ async function runSentenceComposition() {
   } finally {
     isComposing = false;
     composeAbortController = null;
-    syncComposerActionStates(sentenceBuffer.getSnapshot());
+    syncRecognizedComposerUi();
   }
 }
 
@@ -1042,7 +810,7 @@ async function speakSentenceText(text, langCode = "en") {
   const speechOpts = langCode === "en" ? { ...getEnglishSpeechOptions() } : { rate };
 
   isComposerSpeaking = true;
-  syncComposerActionStates(sentenceBuffer.getSnapshot());
+  syncRecognizedComposerUi();
 
   await speak(text, lang.ttsLocale, langCode, apiSettings, {
     ...speechOpts,
@@ -1052,14 +820,14 @@ async function speakSentenceText(text, langCode = "en") {
         composeStatus.textContent = "Speaking…";
         composeStatus.className = "status-line ok";
       }
-      syncComposerActionStates(sentenceBuffer.getSnapshot());
+      syncRecognizedComposerUi();
     },
     onEnd: () => {
       isComposerSpeaking = false;
       if (composeStatus && composeStatus.textContent === "Speaking…") {
         composeStatus.textContent = "Sentence ready";
       }
-      syncComposerActionStates(sentenceBuffer.getSnapshot());
+      syncRecognizedComposerUi();
     },
     onError: (err) => {
       isComposerSpeaking = false;
@@ -1067,43 +835,13 @@ async function speakSentenceText(text, langCode = "en") {
         composeStatus.textContent = err?.message || "Speech playback failed";
         composeStatus.className = "status-line warn";
       }
-      syncComposerActionStates(sentenceBuffer.getSnapshot());
+      syncRecognizedComposerUi();
     }
   });
 }
 
-if (bufferConfidenceSelect) {
-  bufferConfidenceSelect.addEventListener("change", () => {
-    const val = bufferConfidenceSelect.value;
-    try { localStorage.setItem(BUFFER_CONF_KEY, val); } catch { /* ignore */ }
-    sentenceBuffer.setConfig({ confidencePreset: val });
-  });
-}
-
-if (bufferStabilitySelect) {
-  bufferStabilitySelect.addEventListener("change", () => {
-    const val = Number(bufferStabilitySelect.value) || 1;
-    try { localStorage.setItem(BUFFER_STABILITY_KEY, String(val)); } catch { /* ignore quota */ }
-    sentenceBuffer.setConfig({ stabilityCount: val });
-  });
-}
-
-if (addManualGlossBtn && manualGlossInput) {
-  const handleManualAdd = () => {
-    const added = sentenceBuffer.addManualGloss(manualGlossInput.value);
-    if (added.length > 0) manualGlossInput.value = "";
-  };
-  addManualGlossBtn.addEventListener("click", handleManualAdd);
-  manualGlossInput.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter") {
-      ev.preventDefault();
-      handleManualAdd();
-    }
-  });
-}
-
-if (markCompleteBtn) {
-  markCompleteBtn.addEventListener("click", () => sentenceBuffer.markSentenceComplete());
+if (recognizedText) {
+  recognizedText.addEventListener("input", syncRecognizedComposerUi);
 }
 
 if (composeSentenceBtn) {
@@ -1114,26 +852,8 @@ if (regenerateSentenceBtn) {
   regenerateSentenceBtn.addEventListener("click", runSentenceComposition);
 }
 
-if (clearComposerBtn) {
-  clearComposerBtn.addEventListener("click", () => {
-    stopSpeaking();
-    isComposerSpeaking = false;
-    if (composeAbortController) composeAbortController.abort();
-    sentenceBuffer.clear();
-    clearComposerOutputDisplay();
-    syncComposerActionStates(sentenceBuffer.getSnapshot());
-  });
-}
-
 if (composeSpeakBtn) {
   composeSpeakBtn.addEventListener("click", () => {
-    if (!lastComposedResult?.translatedSentence) return;
-    speakSentenceText(lastComposedResult.translatedSentence, lastComposedResult.targetLanguage || "en");
-  });
-}
-
-if (composeReplayBtn) {
-  composeReplayBtn.addEventListener("click", () => {
     if (!lastComposedResult?.translatedSentence) return;
     speakSentenceText(lastComposedResult.translatedSentence, lastComposedResult.targetLanguage || "en");
   });
@@ -1147,17 +867,10 @@ if (composeStopSpeakBtn) {
       composeStatus.textContent = lastComposedResult ? "Speech stopped" : "";
       composeStatus.className = "status-line";
     }
-    syncComposerActionStates(sentenceBuffer.getSnapshot());
+    syncRecognizedComposerUi();
   });
 }
 
-if (clearHistoryBtn) {
-  clearHistoryBtn.addEventListener("click", () => {
-    sentenceHistory.clear();
-    renderComposerHistory();
-  });
-}
+syncRecognizedComposerUi();
 
-renderSentenceBuffer(sentenceBuffer.getSnapshot());
-renderComposerHistory();
 

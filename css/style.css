@@ -1774,6 +1774,24 @@ footer.credit {
   flex: 1;
 }
 
+.inline-composer-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inline-composer-section .composer-actions-row {
+  margin-top: 0;
+  align-items: center;
+}
+
+.inline-composer-section .composer-tts-row {
+  margin-top: 2px;
+}
+
 .composer-actions-row {
   display: flex;
   flex-wrap: wrap;
@@ -1848,6 +1866,11 @@ footer.credit {
   border: 1px solid rgba(67, 213, 232, 0.22);
   display: flex;
   align-items: center;
+}
+
+.composed-sentence-stage-compact {
+  min-height: 76px;
+  padding: 13px 15px;
 }
 
 .composed-sentence-placeholder {

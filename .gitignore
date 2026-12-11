@@ -6,3 +6,4 @@ js/local-config.js
 .DS_Store
 Thumbs.db
 *.swp
+.env
