@@ -268,9 +268,14 @@ const engine = createRecognitionEngine({
   onMatch: (word, dist, details) => {
     if (details === null) {
       sentenceBuffer?.resetLiveIndicator();
-    } else {
-      sentenceBuffer?.pushPrediction(word, details || { dist });
+      lastRecognizedWord = null;
+      liveSignLabel.textContent = "Currently signing: —";
+      liveSignLabel.className = "status-line";
+      return;
     }
+
+    const predictionDetails = (details && typeof details === "object") ? details : { dist };
+    sentenceBuffer?.pushPrediction(word, predictionDetails);
 
     if (word === lastRecognizedWord) return;
     lastRecognizedWord = word;
@@ -396,6 +401,9 @@ matchToggle.addEventListener("click", () => {
   } else {
     engine.startMatching();
     matchToggle.textContent = "■ Stop Recognizing";
+  }
+  if (sentenceBuffer) {
+    renderSentenceBuffer(sentenceBuffer.getSnapshot());
   }
 });
 
@@ -605,6 +613,7 @@ const composerLiveDot = document.getElementById("composerLiveDot");
 const composerLiveText = document.getElementById("composerLiveText");
 const composerLiveConfBadge = document.getElementById("composerLiveConfBadge");
 const bufferPhaseStatus = document.getElementById("bufferPhaseStatus");
+const bufferWordCountBadge = document.getElementById("bufferWordCountBadge");
 const markCompleteBtn = document.getElementById("markCompleteBtn");
 const bufferConfidenceSelect = document.getElementById("bufferConfidenceSelect");
 const bufferStabilitySelect = document.getElementById("bufferStabilitySelect");
@@ -660,7 +669,15 @@ function setBadgeStyle(el, level, text) {
 }
 
 function syncComposerActionStates(snapshot) {
+  const count = snapshot.items.length;
   const hasGlosses = snapshot.glosses.length > 0;
+  if (bufferWordCountBadge) {
+    setBadgeStyle(
+      bufferWordCountBadge,
+      count > 0 ? "high" : "idle",
+      `${count} ${count === 1 ? "word" : "words"}`
+    );
+  }
   if (composeSentenceBtn) {
     composeSentenceBtn.disabled = !hasGlosses || isComposing;
     composeSentenceBtn.textContent = isComposing ? "⏳ Generating…" : "✨ Generate Sentence";
@@ -851,7 +868,7 @@ function renderSentenceBuffer(snapshot) {
 }
 
 const savedBufferConf = localStorage.getItem(BUFFER_CONF_KEY) || "balanced";
-const savedBufferStability = Number(localStorage.getItem(BUFFER_STABILITY_KEY)) || 2;
+const savedBufferStability = Number(localStorage.getItem(BUFFER_STABILITY_KEY)) || 1;
 if (bufferConfidenceSelect) bufferConfidenceSelect.value = savedBufferConf;
 if (bufferStabilitySelect) bufferStabilitySelect.value = String(savedBufferStability);
 
@@ -1065,8 +1082,8 @@ if (bufferConfidenceSelect) {
 
 if (bufferStabilitySelect) {
   bufferStabilitySelect.addEventListener("change", () => {
-    const val = Number(bufferStabilitySelect.value) || 2;
-    try { localStorage.setItem(BUFFER_STABILITY_KEY, String(val)); } catch { /* ignore */ }
+    const val = Number(bufferStabilitySelect.value) || 1;
+    try { localStorage.setItem(BUFFER_STABILITY_KEY, String(val)); } catch { /* ignore quota */ }
     sentenceBuffer.setConfig({ stabilityCount: val });
   });
 }

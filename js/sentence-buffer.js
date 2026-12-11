@@ -55,19 +55,19 @@ function normalizeGlossToken(raw) {
 export function createSentenceBuffer(options = {}) {
   const storageKey = options.storageKey || "signspeak_sentence_buffer_v1";
   const maxLength = Number(options.maxLength) || 40;
-  const pauseResetMs = Number(options.pauseResetMs) || 900;
+  const pauseResetMs = Number(options.pauseResetMs) || 450;
   const pauseHintMs = Number(options.pauseHintMs) || 1600;
   const onChange = typeof options.onChange === "function" ? options.onChange : () => {};
 
   let config = {
     confidencePreset: CONFIDENCE_PRESETS[options.confidencePreset] ? options.confidencePreset : "balanced",
-    stabilityCount: Math.max(1, Math.min(4, Number(options.stabilityCount) || 2))
+    stabilityCount: Math.max(1, Math.min(4, Number(options.stabilityCount) || 1))
   };
 
   let items = loadSavedItems();
   let nextId = items.reduce((max, it) => Math.max(max, Number(it.numId) || 0), 0) + 1;
 
-  // Temporal stability & duplicate suppression state
+  // Temporal stability & duplicate suppression state (always uses consistent ms clock)
   let candidateWord = null;
   let candidateCount = 0;
   let nullSince = null;
@@ -111,7 +111,7 @@ export function createSentenceBuffer(options = {}) {
   function computePhase(now = Date.now()) {
     if (manuallyCompleted && items.length > 0) return "ready";
     if (items.length === 0) return liveCandidate ? "detecting" : "idle";
-    if (nullSince !== null && (now - (lastCommittedAt || now)) >= pauseHintMs) {
+    if (nullSince !== null && lastCommittedAt !== null && (now - lastCommittedAt) >= pauseHintMs) {
       return "paused";
     }
     return "collecting";
@@ -138,13 +138,20 @@ export function createSentenceBuffer(options = {}) {
    * Feeds a recognition frame prediction into the sentence buffer.
    * Does not send anything to Gemini automatically.
    */
-  function pushPrediction(word, details = {}) {
-    const now = typeof details.timestamp === "number" ? details.timestamp : Date.now();
-    const dist = typeof details.dist === "number" ? details.dist : Infinity;
-    const runnerUpDist = typeof details.runnerUpDist === "number" ? details.runnerUpDist : Infinity;
+  function pushPrediction(rawWord, details = {}) {
+    const safeDetails = details && typeof details === "object" ? details : {};
+    const now = typeof safeDetails.clockMs === "number" ? safeDetails.clockMs : Date.now();
+    const dist = typeof safeDetails.dist === "number" ? safeDetails.dist : Infinity;
+    const runnerUpDist = typeof safeDetails.runnerUpDist === "number" ? safeDetails.runnerUpDist : Infinity;
     const preset = CONFIDENCE_PRESETS[config.confidencePreset] || CONFIDENCE_PRESETS.balanced;
 
-    if (!word) {
+    // Defensive extraction in case a caller accidentally passes an object instead of a string.
+    const wordStr = typeof rawWord === "string"
+      ? rawWord
+      : (rawWord && typeof rawWord === "object" ? (rawWord.word || rawWord.label || "") : "");
+    const normalizedWord = normalizeGlossToken(wordStr);
+
+    if (!normalizedWord) {
       candidateWord = null;
       candidateCount = 0;
       if (nullSince === null) nullSince = now;
@@ -152,9 +159,12 @@ export function createSentenceBuffer(options = {}) {
         allowSameWordRepeat = true;
       }
 
-      if (details.rawBestWord && Number.isFinite(dist)) {
+      const rawBest = normalizeGlossToken(
+        typeof safeDetails.rawBestWord === "string" ? safeDetails.rawBestWord : ""
+      );
+      if (rawBest && Number.isFinite(dist)) {
         liveCandidate = {
-          word: details.rawBestWord,
+          word: rawBest,
           confidence: classifyRecognitionConfidence(dist, runnerUpDist),
           dist,
           status: "unconfirmed",
@@ -168,15 +178,22 @@ export function createSentenceBuffer(options = {}) {
       return { added: false };
     }
 
-    const marginRatio = Number.isFinite(runnerUpDist) && runnerUpDist > 0 ? dist / runnerUpDist : 0;
-    const passesBufferThreshold = dist <= preset.maxDist && marginRatio <= preset.maxMarginRatio;
+    // Balanced preset mirrors recognition.js thresholds without floating-point rejection;
+    // when dist is Infinity/unprovided, accept the upstream recognition match.
+    const passesDist = !Number.isFinite(dist) || dist <= preset.maxDist + 1e-9;
+    const passesMargin = !Number.isFinite(dist) || !Number.isFinite(runnerUpDist) ||
+      dist <= runnerUpDist * preset.maxMarginRatio + 1e-9;
+    const passesBufferThreshold = config.confidencePreset === "balanced"
+      ? ((safeDetails.passesAbsolute !== false && safeDetails.passesMargin !== false) && passesDist && passesMargin)
+      : (passesDist && passesMargin);
+
     const confidence = classifyRecognitionConfidence(dist, runnerUpDist);
 
     if (!passesBufferThreshold) {
       candidateWord = null;
       candidateCount = 0;
       liveCandidate = {
-        word,
+        word: normalizedWord,
         confidence,
         dist,
         status: "below-threshold",
@@ -188,16 +205,16 @@ export function createSentenceBuffer(options = {}) {
     }
 
     nullSince = null;
-    if (word === candidateWord) {
+    if (normalizedWord === candidateWord) {
       candidateCount += 1;
     } else {
-      candidateWord = word;
+      candidateWord = normalizedWord;
       candidateCount = 1;
     }
 
     if (candidateCount < config.stabilityCount) {
       liveCandidate = {
-        word,
+        word: normalizedWord,
         confidence,
         dist,
         status: "stabilizing",
@@ -209,9 +226,9 @@ export function createSentenceBuffer(options = {}) {
     }
 
     const lastItem = items[items.length - 1];
-    if (lastItem && lastItem.gloss === word && !allowSameWordRepeat) {
+    if (lastItem && lastItem.gloss === normalizedWord && !allowSameWordRepeat) {
       liveCandidate = {
-        word,
+        word: normalizedWord,
         confidence,
         dist,
         status: "held-duplicate",
@@ -224,7 +241,7 @@ export function createSentenceBuffer(options = {}) {
 
     if (items.length >= maxLength) {
       liveCandidate = {
-        word,
+        word: normalizedWord,
         confidence,
         dist,
         status: "buffer-full",
@@ -239,11 +256,11 @@ export function createSentenceBuffer(options = {}) {
     const newItem = {
       id: `g_${numId}`,
       numId,
-      gloss: normalizeGlossToken(word),
+      gloss: normalizedWord,
       confidence,
-      dist,
+      dist: Number.isFinite(dist) ? dist : null,
       runnerUpDist: Number.isFinite(runnerUpDist) ? runnerUpDist : null,
-      timestamp: Date.now(),
+      timestamp: now,
       source: "recognized"
     };
 
@@ -252,7 +269,7 @@ export function createSentenceBuffer(options = {}) {
     lastCommittedAt = now;
     manuallyCompleted = false;
     liveCandidate = {
-      word,
+      word: normalizedWord,
       confidence,
       dist,
       status: "committed",
@@ -362,7 +379,7 @@ export function createSentenceBuffer(options = {}) {
       config.confidencePreset = partial.confidencePreset;
     }
     if (partial.stabilityCount !== undefined) {
-      config.stabilityCount = Math.max(1, Math.min(4, Number(partial.stabilityCount) || 2));
+      config.stabilityCount = Math.max(1, Math.min(4, Number(partial.stabilityCount) || 1));
     }
     emit();
   }

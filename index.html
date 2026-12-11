@@ -469,7 +469,10 @@
                 <h3>Sentence Buffer &amp; Editable Sign Sequence</h3>
                 <span class="status-line" id="bufferPhaseStatus">Buffer idle — sign in front of camera or add glosses below</span>
               </div>
-              <button type="button" id="markCompleteBtn" class="ghost btn-sm" title="Mark current sign sequence as ready for sentence generation">✓ Complete Sequence</button>
+              <div class="composer-output-meta">
+                <span class="conf-badge conf-idle" id="bufferWordCountBadge">0 words</span>
+                <button type="button" id="markCompleteBtn" class="ghost btn-sm" title="Mark current sign sequence as ready for sentence generation">✓ Complete Sequence</button>
+              </div>
             </div>
 
             <div class="buffer-controls-row">
@@ -484,8 +487,8 @@
               <div class="buffer-control-field">
                 <label for="bufferStabilitySelect">Temporal Stability</label>
                 <select id="bufferStabilitySelect" aria-label="Temporal stability frames">
-                  <option value="1">1 prediction (Fast)</option>
-                  <option value="2" selected>2 consecutive (Balanced)</option>
+                  <option value="1" selected>1 prediction (Immediate)</option>
+                  <option value="2">2 consecutive (Balanced)</option>
                   <option value="3">3 consecutive (Steady)</option>
                 </select>
               </div>

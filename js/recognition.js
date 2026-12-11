@@ -487,8 +487,13 @@ export function createRecognitionEngine({ videoEl, canvasEl, getReferences, onRe
   }
 
   function stopMatching() {
+    if (!isMatching) return;
     isMatching = false;
-    clearInterval(matchLoopHandle);
+    if (matchLoopHandle) {
+      clearInterval(matchLoopHandle);
+      matchLoopHandle = null;
+    }
+    onMatch(null, Infinity, null);
   }
 
   function stopCamera() {
