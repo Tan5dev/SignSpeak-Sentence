@@ -97,7 +97,7 @@ function clearLegacyRefLocalStorage() {
 // This guard exists because the on-disk *shape* of that data has changed a
 // few times during development (e.g. adding per-part tagging) — rather than
 // crash on an old/foreign shape, we detect it and reset cleanly.
-function isValidRefStore(refs) {
+export function isValidRefStore(refs) {
   if (!refs || typeof refs !== "object" || Array.isArray(refs)) return false;
   for (const word in refs) {
     const takes = refs[word];

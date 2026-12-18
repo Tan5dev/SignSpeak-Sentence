@@ -15,7 +15,8 @@ import {
   loadReferences, saveReferences,
   loadApiSettings, saveApiSettings,
   loadPresetReferencesIfEmpty,
-  loadVocabOverrides, saveVocabOverrides, computeEffectiveVocab
+  loadVocabOverrides, saveVocabOverrides, computeEffectiveVocab,
+  isValidRefStore
 } from "./storage.js";
 import { createRecognitionEngine } from "./recognition.js";
 import { translateText } from "./translate.js";
@@ -80,6 +81,11 @@ function openDrawer() { drawer.classList.add("open"); backdrop.classList.add("op
 function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); }
 document.getElementById("settingsBtn").addEventListener("click", openDrawer);
 backdrop.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && drawer.classList.contains("open")) {
+    closeDrawer();
+  }
+});
 
 // --- Bhashini credentials --------------------------------------------------
 document.getElementById("bhashiniUserId").value = apiSettings.bhashiniUserId;
@@ -95,26 +101,196 @@ document.getElementById("saveSettingsBtn").addEventListener("click", () => {
 });
 
 // --- Training data: export / import / clear --------------------------------
+const trainingDataStatus = document.getElementById("trainingDataStatus");
+let trainingStatusTimer = null;
+
+function setTrainingDataStatus(message, kind = "") {
+  if (!trainingDataStatus) return;
+  trainingDataStatus.textContent = message;
+  trainingDataStatus.className = "status-line training-data-status" + (kind ? " " + kind : "");
+  if (trainingStatusTimer) clearTimeout(trainingStatusTimer);
+  if (message) {
+    trainingStatusTimer = setTimeout(() => {
+      trainingDataStatus.textContent = "";
+      trainingDataStatus.className = "status-line training-data-status";
+    }, 6000);
+  }
+}
+
+function summarizeReferences(refs) {
+  const words = Object.keys(refs || {}).filter(w => Array.isArray(refs[w]) && refs[w].length > 0);
+  const takeCount = words.reduce((sum, w) => sum + refs[w].length, 0);
+  return { wordCount: words.length, takeCount };
+}
+
+function normalizeImportedStore(raw) {
+  let candidate = raw;
+  if (candidate && typeof candidate === "object" && !Array.isArray(candidate) && candidate.references && typeof candidate.references === "object") {
+    candidate = candidate.references;
+  }
+  if (!isValidRefStore(candidate)) {
+    throw new Error("Invalid training data format — expected a SignSpeak JSON export.");
+  }
+  const normalized = {};
+  for (const [rawWord, takes] of Object.entries(candidate)) {
+    const word = String(rawWord || "").trim().toUpperCase();
+    if (!word || !Array.isArray(takes) || takes.length === 0) continue;
+    normalized[word] = takes;
+  }
+  if (Object.keys(normalized).length === 0) {
+    throw new Error("The imported JSON contains no recorded signs.");
+  }
+  return normalized;
+}
+
+function syncImportedVocab(importedRefs) {
+  let changed = false;
+  for (const word of Object.keys(importedRefs)) {
+    if (vocabOverrides.removed.includes(word)) {
+      vocabOverrides.removed = vocabOverrides.removed.filter(w => w !== word);
+      changed = true;
+    }
+    if (!effectiveVocab.includes(word) && !vocabOverrides.added.includes(word)) {
+      vocabOverrides.added.push(word);
+      changed = true;
+    }
+  }
+  if (changed) {
+    saveVocabOverrides(vocabOverrides);
+    effectiveVocab = computeEffectiveVocab(vocabOverrides);
+    rebuildWordSelect();
+  }
+}
+
+async function applyImportedJsonText(rawText, sourceLabel) {
+  let parsed;
+  try {
+    parsed = JSON.parse(String(rawText || ""));
+  } catch {
+    throw new Error(`Could not parse JSON from ${sourceLabel}.`);
+  }
+  const normalized = normalizeImportedStore(parsed);
+  references = normalized;
+  await saveReferences(references);
+  syncImportedVocab(references);
+  refreshRefList();
+  if (typeof renderBreakdown === "function" && sentenceInput) {
+    renderBreakdown(tokenize(sentenceInput.value));
+  }
+  const { wordCount, takeCount } = summarizeReferences(references);
+  setTrainingDataStatus(`Imported ${wordCount} word(s) (${takeCount} take(s)) from ${sourceLabel}.`, "ok");
+}
+
 document.getElementById("exportBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(references)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "signspeak_india_references.json"; a.click();
-  URL.revokeObjectURL(url);
+  try {
+    const { wordCount, takeCount } = summarizeReferences(references);
+    const json = JSON.stringify(references);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "signspeak_india_references.json";
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setTrainingDataStatus(
+      wordCount > 0
+        ? `Exported ${wordCount} word(s) (${takeCount} take(s)) to signspeak_india_references.json.`
+        : "Exported empty references file (nothing recorded yet).",
+      wordCount > 0 ? "ok" : "warn"
+    );
+  } catch (err) {
+    setTrainingDataStatus("Export failed: " + (err?.message || "Unknown error"), "warn");
+  }
 });
-document.getElementById("importInput").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
+
+const copyExportBtn = document.getElementById("copyExportBtn");
+if (copyExportBtn) {
+  copyExportBtn.addEventListener("click", async () => {
+    try {
+      const json = JSON.stringify(references);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(json);
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = json;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.select();
+        const ok = document.execCommand("copy");
+        tmp.remove();
+        if (!ok) throw new Error("Clipboard access denied");
+      }
+      const { wordCount, takeCount } = summarizeReferences(references);
+      setTrainingDataStatus(`Copied JSON (${wordCount} word(s), ${takeCount} take(s)) to clipboard.`, "ok");
+    } catch {
+      setTrainingDataStatus("Clipboard blocked by browser — use Export JSON instead.", "warn");
+    }
+  });
+}
+
+const importInputEl = document.getElementById("importInput");
+importInputEl.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
   if (!file) return;
-  references = JSON.parse(await file.text());
+  try {
+    const text = await file.text();
+    await applyImportedJsonText(text, file.name);
+  } catch (err) {
+    setTrainingDataStatus("Import failed: " + (err?.message || "Invalid file"), "warn");
+  } finally {
+    // Reset input value so re-importing the same file triggers change again.
+    e.target.value = "";
+  }
+});
+
+const pasteImportBtn = document.getElementById("pasteImportBtn");
+const pasteImportInput = document.getElementById("pasteImportInput");
+if (pasteImportBtn && pasteImportInput) {
+  pasteImportBtn.addEventListener("click", async () => {
+    const raw = pasteImportInput.value.trim();
+    if (!raw) {
+      setTrainingDataStatus("Paste exported JSON first before importing.", "warn");
+      return;
+    }
+    try {
+      await applyImportedJsonText(raw, "pasted JSON");
+      pasteImportInput.value = "";
+    } catch (err) {
+      setTrainingDataStatus("Import failed: " + (err?.message || "Invalid JSON"), "warn");
+    }
+  });
+}
+
+const clearAllBtn = document.getElementById("clearAllBtn");
+let clearAllArmTimer = null;
+clearAllBtn.addEventListener("click", async () => {
+  if (clearAllBtn.dataset.armed !== "true") {
+    clearAllBtn.dataset.armed = "true";
+    clearAllBtn.textContent = "Click again to delete all";
+    setTrainingDataStatus("Click again within 4s to delete all recorded signs.", "warn");
+    if (clearAllArmTimer) clearTimeout(clearAllArmTimer);
+    clearAllArmTimer = setTimeout(() => {
+      clearAllBtn.dataset.armed = "false";
+      clearAllBtn.textContent = "Clear all references";
+    }, 4000);
+    return;
+  }
+  if (clearAllArmTimer) clearTimeout(clearAllArmTimer);
+  clearAllBtn.dataset.armed = "false";
+  clearAllBtn.textContent = "Clear all references";
+  references = {};
   await saveReferences(references);
   refreshRefList();
-});
-document.getElementById("clearAllBtn").addEventListener("click", async () => {
-  if (confirm("Delete ALL recorded references? This can't be undone.")) {
-    references = {};
-    await saveReferences(references);
-    refreshRefList();
+  if (typeof renderBreakdown === "function" && sentenceInput) {
+    renderBreakdown(tokenize(sentenceInput.value));
   }
+  setTrainingDataStatus("Cleared all recorded references.", "warn");
 });
 
 /* =============================================================================
@@ -151,12 +327,12 @@ function rebuildWordSelect() {
 rebuildWordSelect();
 
 // --- Add a custom word ------------------------------------------------------
-document.getElementById("addWordBtn").addEventListener("click", () => {
-  const input = document.getElementById("newWordInput");
-  const word = input.value.trim().toUpperCase();
+const newWordInputEl = document.getElementById("newWordInput");
+function addCustomWord() {
+  const word = newWordInputEl.value.trim().toUpperCase();
   if (!word) return;
   if (effectiveVocab.includes(word)) {
-    input.value = "";
+    newWordInputEl.value = "";
     wordSelect.value = word; // just select the existing one
     return;
   }
@@ -167,22 +343,42 @@ document.getElementById("addWordBtn").addEventListener("click", () => {
   effectiveVocab = computeEffectiveVocab(vocabOverrides);
   rebuildWordSelect();
   wordSelect.value = word;
-  input.value = "";
-});
+  newWordInputEl.value = "";
+}
+document.getElementById("addWordBtn").addEventListener("click", addCustomWord);
+if (newWordInputEl) {
+  newWordInputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addCustomWord();
+    }
+  });
+}
 
 // --- Remove the currently-selected word -------------------------------------
 // Note: this only removes the word from the SELECTABLE list. Any references
 // already recorded under that exact word string are left untouched in
 // storage — re-adding the same word later makes them reappear, which is a
 // deliberate safety net against an accidental removal.
-document.getElementById("removeWordBtn").addEventListener("click", () => {
+const removeWordBtn = document.getElementById("removeWordBtn");
+let removeWordArmTimer = null;
+function resetRemoveWordArm() {
+  if (removeWordArmTimer) clearTimeout(removeWordArmTimer);
+  removeWordBtn.dataset.armed = "false";
+  removeWordBtn.textContent = "Remove word";
+}
+wordSelect.addEventListener("change", resetRemoveWordArm);
+removeWordBtn.addEventListener("click", () => {
   const word = wordSelect.value;
   if (!word) return;
-  const hasRecordings = (references[word] || []).length > 0;
-  const msg = hasRecordings
-    ? `Remove "${word}" from the list? It has ${references[word].length} recording(s) — they will be KEPT (just hidden) unless you also clear them separately.`
-    : `Remove "${word}" from the list?`;
-  if (!confirm(msg)) return;
+  if (removeWordBtn.dataset.armed !== "true") {
+    removeWordBtn.dataset.armed = "true";
+    removeWordBtn.textContent = "Confirm remove?";
+    if (removeWordArmTimer) clearTimeout(removeWordArmTimer);
+    removeWordArmTimer = setTimeout(resetRemoveWordArm, 4000);
+    return;
+  }
+  resetRemoveWordArm();
   if (!vocabOverrides.removed.includes(word)) vocabOverrides.removed.push(word);
   vocabOverrides.added = vocabOverrides.added.filter(w => w !== word);
   saveVocabOverrides(vocabOverrides);
@@ -216,18 +412,38 @@ function refreshRefList() {
     row.className = "ref-row";
 
     const left = document.createElement("div");
-    left.innerHTML = `<span class="word-name">${w}</span> <span class="tag-info">${tagLabel(takes[takes.length - 1].meta)} · ${takes.length} take(s)</span>`;
+    const wordSpan = document.createElement("span");
+    wordSpan.className = "word-name";
+    wordSpan.textContent = w;
+    const tagSpan = document.createElement("span");
+    tagSpan.className = "tag-info";
+    tagSpan.textContent = ` ${tagLabel(takes[takes.length - 1].meta)} · ${takes.length} take(s)`;
+    left.append(wordSpan, tagSpan);
 
     const btnGroup = document.createElement("div");
     btnGroup.className = "btn-group";
     const undoBtn = document.createElement("button");
+    undoBtn.type = "button";
     undoBtn.textContent = "Undo last";
     undoBtn.addEventListener("click", () => { engine.undoLast(w); });
     const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
     clearBtn.textContent = "Clear";
     clearBtn.className = "danger";
+    let clearWordTimer = null;
     clearBtn.addEventListener("click", () => {
-      if (confirm(`Delete all takes for "${w}"?`)) engine.clearWord(w);
+      if (clearBtn.dataset.armed !== "true") {
+        clearBtn.dataset.armed = "true";
+        clearBtn.textContent = "Confirm?";
+        if (clearWordTimer) clearTimeout(clearWordTimer);
+        clearWordTimer = setTimeout(() => {
+          clearBtn.dataset.armed = "false";
+          clearBtn.textContent = "Clear";
+        }, 3500);
+        return;
+      }
+      if (clearWordTimer) clearTimeout(clearWordTimer);
+      engine.clearWord(w);
     });
     btnGroup.append(undoBtn, clearBtn);
 
@@ -261,7 +477,14 @@ const engine = createRecognitionEngine({
   videoEl: document.getElementById("video"),
   canvasEl: document.getElementById("overlay"),
   getReferences: () => references,
-  onReferencesChange: (refs) => { references = refs; saveReferences(references); refreshRefList(); },
+  onReferencesChange: (refs) => {
+    references = refs;
+    saveReferences(references);
+    refreshRefList();
+    if (typeof renderBreakdown === "function" && sentenceInput) {
+      renderBreakdown(tokenize(sentenceInput.value));
+    }
+  },
   onStatus: (text, kind) => { camStatus.textContent = text; camStatus.className = "status-line " + (kind || ""); },
   onMatch: (word, _dist, details) => {
     if (details === null || !word) {
@@ -598,7 +821,18 @@ sentenceInput.addEventListener("input", () => renderBreakdown(tokenize(sentenceI
 document.getElementById("playBtn").addEventListener("click", async () => {
   const tokens = tokenize(sentenceInput.value);
   renderBreakdown(tokens);
-  if (tokens.length === 0) return;
+  if (tokens.length === 0) {
+    playbackStatus.textContent = "Type or speak a word first (e.g. HELLO HELP)";
+    playbackStatus.className = "status-line warn";
+    return;
+  }
+  const playable = tokens.filter(t => references[t] && references[t].length > 0);
+  if (playable.length === 0) {
+    playbackStatus.textContent = "No saved signs for those words yet — try HELLO or HELP, or record them in Settings.";
+    playbackStatus.className = "status-line warn";
+    return;
+  }
+  playbackStatus.className = "status-line ok";
   await playback.playSentence(tokens, references, (word, meta) => {
     const parts = [];
     if (meta.right) parts.push("Right hand");
@@ -607,6 +841,7 @@ document.getElementById("playBtn").addEventListener("click", async () => {
     playbackStatus.textContent = `${word} — showing ${parts.join(" + ")}`;
   });
   playbackStatus.textContent = "";
+  playbackStatus.className = "status-line";
 });
 
 /* =============================================================================

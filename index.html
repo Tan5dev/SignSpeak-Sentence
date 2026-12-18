@@ -8,7 +8,7 @@
 <meta name="description" content="SignSpeak India is a free, browser-based two-way translator between Indian Sign Language and speech — sign recognition, speech-to-text, translation, and text-to-speech, built for Smart India Hackathon." />
 <meta name="keywords" content="Indian Sign Language, ISL translator, sign language recognition, accessibility, SIH, Smart India Hackathon, speech to text, text to speech, translation" />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#050D19" />
+<meta name="theme-color" content="#0C0718" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
 <!-- Open Graph — NOTE: og:image/twitter:image need an absolute URL to work on
@@ -34,10 +34,16 @@
     <a href="#top" class="brand" data-view-target="home">
       <span class="brand-badge" aria-hidden="true">
         <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="brandHandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#C084FC"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="url(#brandHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="url(#brandHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="url(#brandHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="url(#brandHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
       <span class="brand-text">SignSpeak India</span>
@@ -62,28 +68,28 @@
   <section class="hero-section">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">Indian Sign Language Accessibility Assistant</span>
-        <h1>Bridging Sign and Speech in Real Time</h1>
+        <span class="eyebrow">Two-Way Indian Sign Language Translator</span>
+        <h1>Turn Sign Language Into <span class="gradient-text">Voice &amp; Sentences</span></h1>
         <p class="hero-desc">
-          SignSpeak India tracks hands, pose, and face directly in your browser using MediaPipe landmarks, matches signs with Dynamic Time Warping, and speaks or replays Indian Sign Language clearly.
+          Simply turn on your camera to turn Indian Sign Language into clear English sentences and speech — or speak and type back to play animated signs on screen.
         </p>
         <div class="hero-actions">
           <button type="button" class="btn-primary-cta" data-view-target="translator" data-switch-tab="sign-to-voice">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>Open Live Translator</span>
+            <span>Start Translating</span>
             <span aria-hidden="true">→</span>
           </button>
           <button type="button" class="btn-secondary-cta" data-view-target="translator" data-switch-tab="voice-to-sign">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>English → ISL Playback</span>
+            <span>Try Speech to Sign</span>
           </button>
         </div>
         <div class="hero-meta">
-          <span>Browser-local webcam processing</span>
+          <span>Private on-device camera</span>
           <span class="dot" aria-hidden="true">·</span>
-          <span>Dual-hand &amp; pose tracking</span>
+          <span>40+ built-in signs ready</span>
           <span class="dot" aria-hidden="true">·</span>
-          <span>Custom sign training ready</span>
+          <span>Speaks 18+ languages</span>
         </div>
       </div>
 
@@ -91,23 +97,29 @@
         <div class="hero-visual-stage" aria-hidden="true">
           <svg class="hero-hands-svg" viewBox="0 0 560 360" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="heroGlow" cx="50%" cy="42%" r="54%">
-                <stop offset="0%" stop-color="#16C7E8" stop-opacity="0.22"/>
-                <stop offset="55%" stop-color="#0D3B56" stop-opacity="0.14"/>
-                <stop offset="100%" stop-color="#050D19" stop-opacity="0"/>
+              <radialGradient id="heroGlowPurple" cx="38%" cy="42%" r="52%">
+                <stop offset="0%" stop-color="#A855F7" stop-opacity="0.30"/>
+                <stop offset="60%" stop-color="#6B21A8" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#0C0718" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="heroGlowPink" cx="65%" cy="44%" r="48%">
+                <stop offset="0%" stop-color="#EC4899" stop-opacity="0.26"/>
+                <stop offset="60%" stop-color="#9D174D" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#0C0718" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="boneLeft" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#43D5E8"/>
-                <stop offset="100%" stop-color="#16C7E8"/>
+                <stop offset="0%" stop-color="#E879F9"/>
+                <stop offset="100%" stop-color="#A855F7"/>
               </linearGradient>
               <linearGradient id="boneRight" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#43D5E8"/>
-                <stop offset="100%" stop-color="#16C7E8"/>
+                <stop offset="0%" stop-color="#F9A8D4"/>
+                <stop offset="100%" stop-color="#EC4899"/>
               </linearGradient>
             </defs>
-            <rect width="560" height="360" fill="#061221"/>
-            <rect width="560" height="360" fill="url(#heroGlow)"/>
-            <g stroke="rgba(80,150,190,0.08)" stroke-width="1">
+            <rect width="560" height="360" fill="#110822"/>
+            <rect width="560" height="360" fill="url(#heroGlowPurple)"/>
+            <rect width="560" height="360" fill="url(#heroGlowPink)"/>
+            <g stroke="rgba(192,132,252,0.09)" stroke-width="1">
               <line x1="0" y1="90" x2="560" y2="90"/>
               <line x1="0" y1="180" x2="560" y2="180"/>
               <line x1="0" y1="270" x2="560" y2="270"/>
@@ -115,10 +127,10 @@
               <line x1="280" y1="0" x2="280" y2="360"/>
               <line x1="420" y1="0" x2="420" y2="360"/>
             </g>
-            <path d="M135 280 Q280 232 425 280" stroke="rgba(67,213,232,0.22)" stroke-width="1.5" stroke-dasharray="4 5"/>
-            <circle cx="135" cy="280" r="4" fill="#16C7E8" fill-opacity="0.5"/>
-            <circle cx="425" cy="280" r="4" fill="#16C7E8" fill-opacity="0.5"/>
-            <g stroke="url(#boneLeft)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+            <path d="M135 280 Q280 232 425 280" stroke="rgba(244,114,182,0.32)" stroke-width="1.6" stroke-dasharray="4 5"/>
+            <circle cx="135" cy="280" r="4" fill="#A855F7" fill-opacity="0.7"/>
+            <circle cx="425" cy="280" r="4" fill="#EC4899" fill-opacity="0.7"/>
+            <g stroke="url(#boneLeft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
               <path d="M188 228 L162 204 L144 182 L130 162"/>
               <path d="M188 228 L174 176 L167 142 L162 114"/>
               <path d="M188 228 L194 168 L195 130 L195 98"/>
@@ -126,7 +138,7 @@
               <path d="M188 228 L230 186 L243 160 L252 138"/>
               <path d="M162 204 L174 176 L194 168 L213 174 L230 186"/>
             </g>
-            <g fill="#F4F8FC" stroke="#16C7E8" stroke-width="1.8">
+            <g fill="#FAF6FF" stroke="#C084FC" stroke-width="1.8">
               <circle cx="188" cy="228" r="4.5"/>
               <circle cx="162" cy="204" r="3.2"/><circle cx="144" cy="182" r="3"/><circle cx="130" cy="162" r="3.2"/>
               <circle cx="174" cy="176" r="3.2"/><circle cx="167" cy="142" r="3"/><circle cx="162" cy="114" r="3.2"/>
@@ -134,7 +146,7 @@
               <circle cx="213" cy="174" r="3.2"/><circle cx="221" cy="140" r="3"/><circle cx="226" cy="112" r="3.2"/>
               <circle cx="230" cy="186" r="3.2"/><circle cx="243" cy="160" r="3"/><circle cx="252" cy="138" r="3.2"/>
             </g>
-            <g stroke="url(#boneRight)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+            <g stroke="url(#boneRight)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
               <path d="M372 222 L398 198 L416 176 L430 156"/>
               <path d="M372 222 L386 170 L393 136 L398 108"/>
               <path d="M372 222 L366 162 L365 124 L365 92"/>
@@ -142,7 +154,7 @@
               <path d="M372 222 L330 180 L317 154 L308 132"/>
               <path d="M398 198 L386 170 L366 162 L347 168 L330 180"/>
             </g>
-            <g fill="#F4F8FC" stroke="#43D5E8" stroke-width="1.8">
+            <g fill="#FAF6FF" stroke="#F472B6" stroke-width="1.8">
               <circle cx="372" cy="222" r="4.5"/>
               <circle cx="398" cy="198" r="3.2"/><circle cx="416" cy="176" r="3"/><circle cx="430" cy="156" r="3.2"/>
               <circle cx="386" cy="170" r="3.2"/><circle cx="393" cy="136" r="3"/><circle cx="398" cy="108" r="3.2"/>
@@ -153,8 +165,8 @@
           </svg>
         </div>
         <div class="hero-visual-overlay">
-          <span class="overlay-kicker">Privacy-First Computer Vision</span>
-          <p class="overlay-caption">Every webcam frame stays on your device. No video is uploaded to external servers.</p>
+          <span class="overlay-kicker">100% Private Camera Tracking</span>
+          <p class="overlay-caption">Every camera frame stays right in your browser. Nothing is uploaded or stored online.</p>
         </div>
       </div>
     </div>
@@ -164,42 +176,42 @@
     <div class="container">
       <div class="section-header">
         <h2>How SignSpeak India Works</h2>
-        <p>Each stage of the communication pipeline is cleanly decoupled so landmark tracking, template matching, translation, and speech output evolve independently.</p>
+        <p>Three simple steps turn your webcam or microphone into clear, two-way communication — all privately in your browser.</p>
       </div>
 
       <div class="feature-grid">
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">01. Browser Vision</span>
+            <span class="feature-step">01. Watch &amp; Track</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </div>
-          <h3>Holistic Landmark Detection</h3>
-          <p>Uses MediaPipe Tasks Vision in the browser to extract 543 3D landmarks across both hands, pose, and face simultaneously—essential for two-handed ISL signs.</p>
+          <h3>Sees Your Hands &amp; Face</h3>
+          <p>Your webcam tracks hand, shoulder, and face movements directly on your device. No video ever leaves your browser.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">02. DTW Template Engine</span>
+            <span class="feature-step">02. Match &amp; Compose</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h3>Honest Deterministic Matching</h3>
-          <p>Compares live rolling landmark windows against per-part tagged reference recordings via Dynamic Time Warping with confidence-margin rejection.</p>
+          <h3>Recognizes Signs &amp; Builds Sentences</h3>
+          <p>Compares your gestures to saved signs at your natural speed, then optionally turns recognized words into a smooth English sentence.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">03. Speech &amp; Translation</span>
+            <span class="feature-step">03. Speak &amp; Reply</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </div>
-          <h3>Two-Way Voice &amp; Playback</h3>
-          <p>Speaks recognized signs in English or Indian languages via Bhashini, Chrome on-device MT, or MyMemory, and replays English sentences as ISL skeletons.</p>
+          <h3>Speaks Aloud &amp; Plays Back Signs</h3>
+          <p>Reads your sentence out loud in English or 18+ other languages, and animates spoken or typed words back as sign skeletons.</p>
         </article>
       </div>
 
       <div class="library-banner" id="library-banner">
         <div class="library-banner-copy">
           <h3>Learn &amp; Train Indian Sign Language Signs</h3>
-          <p>Explore everyday greetings, emergency phrases, and A–Z / 0–10 signs, record custom takes, and manage your JSON training data in the browser.</p>
+          <p>Start immediately with built-in signs (<code>0–10</code>, <code>A–Z</code>, <code>HELLO</code>, <code>HELP</code>), record your own custom signs, or back up your training data as JSON.</p>
         </div>
         <div class="library-banner-actions">
           <button type="button" class="btn-library-outline" data-open-settings>Open Sign Trainer</button>
@@ -216,101 +228,131 @@
 <section class="page-view guide-page" id="view-how">
   <div class="container">
     <div class="guide-hero">
-      <span class="eyebrow">Simple Architecture &amp; User Guide</span>
+      <span class="eyebrow">Plain-English Overview &amp; Step-by-Step Guide</span>
       <h1>How SignSpeak India Works</h1>
-      <p>Everything runs privately in your browser — no video is ever sent to a server. Here is how the translation pipeline works behind the scenes and how to use it in three easy steps.</p>
+      <p>SignSpeak India helps a signer and a speaking person understand each other in real time. Your webcam video never leaves your device — here is how it works behind the scenes and exactly how to use every part of the app.</p>
     </div>
 
     <div class="guide-block">
       <div class="guide-block-head">
-        <h2>The 4-Step Processing Pipeline</h2>
-        <p>From webcam capture to spoken words and reverse sign playback.</p>
+        <h2>How It Works in 4 Simple Steps</h2>
+        <p>What happens behind the scenes whenever you sign or speak.</p>
       </div>
       <div class="guide-grid-2">
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">01. Camera &amp; Landmarks</span>
+            <span class="feature-step">Step 01 · Camera</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </div>
-          <h3>543-Point Browser Tracking</h3>
-          <p>MediaPipe Holistic tracks both hands, upper-body pose, and facial landmarks directly on your device. Left and right hands are identified automatically by proximity to your pose wrists.</p>
+          <h3>Finds Your Hands, Shoulders &amp; Face</h3>
+          <p>When your camera is on, the browser draws small tracking dots over your hands, upper body, and face. It automatically tells your left and right hands apart using your shoulders.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">02. Normalization &amp; Tagging</span>
+            <span class="feature-step">Step 02 · Matching</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
           </div>
-          <h3>Size &amp; Position Independent</h3>
-          <p>Each hand is scaled relative to its own wrist and palm size so signs work near or far from the camera. Only the tagged parts (right hand, left hand, or face) are scored during matching.</p>
+          <h3>Matches Your Sign at Any Speed or Distance</h3>
+          <p>Each hand is measured by its own shape rather than where you stand, so signs work close up or slightly further back. Even if you sign faster or slower than a saved example, the matcher lines up the motion and picks only clear matches.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">03. DTW Sign Matching</span>
+            <span class="feature-step">Step 03 · Sentence Composer</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h3>Dynamic Time Warping</h3>
-          <p>Live hand movements are compared against your saved sign references using DTW, which handles natural differences in signing speed and only accepts a sign if it clearly beats all alternatives.</p>
+          <h3>Builds Words &amp; Natural Sentences</h3>
+          <p>Each recognized sign is added to the <strong>Recognized Output &amp; Sentence Composer</strong> box. When you click <strong>✨ Generate Sentence</strong>, only those recognized words (never camera video) are turned into a natural English sentence.</p>
         </article>
 
         <article class="feature-card">
           <div class="feature-top">
-            <span class="feature-step">04. Translation &amp; Playback</span>
+            <span class="feature-step">Step 04 · Voice &amp; Reply</span>
             <svg class="feature-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </div>
-          <h3>Voice Output &amp; Sign Skeletons</h3>
-          <p>Recognized text can be spoken in multiple English voices or translated into 18+ languages (via Bhashini, Chrome on-device AI, or MyMemory). Spoken English plays back as animated sign skeletons.</p>
+          <h3>Speaks Out Loud &amp; Replies in Signs</h3>
+          <p>You can listen to the sentence in different English voices or translate and speak it in Hindi, Marathi, Tamil, and 15+ other languages. The other person can also speak or type back and play animated sign skeletons on screen.</p>
         </article>
       </div>
     </div>
 
     <div class="guide-block">
       <div class="guide-block-head">
-        <h2>How to Use SignSpeak India</h2>
-        <p>Quick step-by-step instructions for both translation directions and custom sign training.</p>
+        <h2>Step-by-Step: How to Use Every Part of This App</h2>
+        <p>Follow the detailed walkthrough below for sign recognition, sentence generation, speech-to-sign replies, and custom training.</p>
       </div>
-      <div class="feature-grid">
-        <article class="feature-card">
+
+      <div class="guide-walkthrough-list">
+        <article class="feature-card guide-walkthrough-card">
           <div class="feature-top">
-            <span class="feature-step">Guide 01</span>
-            <span class="guide-badge">ISL → English</span>
+            <span class="feature-step">Guide 01 · Sign Language → Sentence &amp; Speech</span>
+            <span class="guide-badge">ISL → English Tab</span>
           </div>
-          <h3>Translate Signs to Speech</h3>
+          <h3>Turn Live Signs into a Natural Sentence and Voice</h3>
           <ol class="guide-steps">
-            <li>Open <strong>Live Translator</strong> and allow camera access when prompted.</li>
-            <li>Click <strong>▶ Start Recognizing</strong> and sign clearly in front of the camera.</li>
-            <li>Words build inside <strong>Recognized Output</strong> (you can edit the text freely).</li>
-            <li>Choose an <strong>English Voice</strong> and <strong>Speech Rate</strong>, or pick a target language and click <strong>🔊 Listen</strong>.</li>
+            <li><strong>Open Live Translator:</strong> Click <strong>Live Translator</strong> in the top bar (or <strong>Open Translator</strong>).</li>
+            <li><strong>Turn on your camera:</strong> Click <strong>📷 Turn Camera On</strong> and allow camera permission in your browser popup. Once loaded, you will see tracking dots appear on your hands and face. <em>(Keep <strong>Mirror fix</strong> checked unless your shoulders are out of frame and left/right hands look swapped.)</em></li>
+            <li><strong>Start sign recognition:</strong> Click <strong>▶ Start Recognizing</strong>. Perform a sign clearly in front of the camera — ready-made presets include <code>0–10</code>, <code>A–Z</code>, <code>HELLO</code>, <code>HELP</code>, and <code>SOS / EMERGENCY</code>, or any custom sign you record.</li>
+            <li><strong>Check Recognized Output:</strong> The status banner shows <strong>Currently signing: …</strong> and each recognized sign is appended into the <strong>Recognized Output &amp; Sentence Composer</strong> text box, updating the word count badge. You can click inside the box anytime to fix a word, type extra words, or click <strong>Clear Text</strong> to start over.</li>
+            <li><strong>Generate a complete English sentence:</strong> Click <strong>✨ Generate Sentence</strong>. For example, words like <code>I WANT WATER PLEASE</code> become <em>"I want water, please."</em> You can click <strong>↻ Regenerate</strong> for another phrasing, <strong>🔊 Listen to Sentence</strong> to hear it, or <strong>⏹ Stop</strong> to pause speech.</li>
+            <li><strong>Listen or translate into another language:</strong> Pick an <strong>English Voice</strong> and <strong>Speech Rate</strong> (<code>0.75x</code> to <code>1.30x</code>) and click <strong>🔊 Listen (English)</strong>. Or select a language (such as Hindi, Marathi, Tamil, Telugu, etc.) and click <strong>🔊 Listen (Translated)</strong> — the translation appears in the <strong>Translated Text</strong> box below and plays aloud.</li>
           </ol>
         </article>
 
-        <article class="feature-card">
+        <article class="feature-card guide-walkthrough-card">
           <div class="feature-top">
-            <span class="feature-step">Guide 02</span>
-            <span class="guide-badge">Speech → ISL</span>
+            <span class="feature-step">Guide 02 · Speech or Typed English → Sign Language</span>
+            <span class="guide-badge">English → ISL Tab</span>
           </div>
-          <h3>Play Speech as Sign Language</h3>
+          <h3>Reply to a Signer Using Voice or Text</h3>
           <ol class="guide-steps">
-            <li>Open <strong>Speech to Sign</strong> (or switch to the <strong>English → ISL</strong> tab).</li>
-            <li>Click <strong>🎤 Speak</strong> to use your microphone, or type a sentence using trained words (e.g. <code>HELLO HELP WATER</code>).</li>
-            <li>Check the word chips below the box — cyan chips are ready to animate.</li>
-            <li>Click <strong>▶ Play in Sign Language</strong> to watch the animated sign sequence.</li>
+            <li><strong>Switch to Speech to Sign:</strong> Click <strong>Speech to Sign</strong> in the top navigation bar (or click the <strong>English → ISL</strong> tab inside Live Translator).</li>
+            <li><strong>Speak or type your message:</strong> Click <strong>🎤 Speak</strong> to dictate using your microphone (supported in Chrome and Edge, click <strong>⏹ Stop</strong> when finished), or type words directly into <strong>Your Sentence</strong> — for example: <code>HELLO HELP</code>.</li>
+            <li><strong>Check which words are ready:</strong> Look at the word chips right below the text box. <strong>Purple-pink chips</strong> have a saved sign animation ready to play; faded <code>(untrained)</code> chips mean that word needs to be recorded in Settings first.</li>
+            <li><strong>Play the sign animation:</strong> Click <strong>▶ Play in Sign Language</strong> to watch the glowing sign skeleton perform each ready word one after another on the <strong>Sign Playback Stage</strong>.</li>
           </ol>
         </article>
 
-        <article class="feature-card">
+        <article class="feature-card guide-walkthrough-card">
           <div class="feature-top">
-            <span class="feature-step">Guide 03</span>
-            <span class="guide-badge">Train &amp; Data</span>
+            <span class="feature-step">Guide 03 · Teaching New Signs, Languages &amp; Backups</span>
+            <span class="guide-badge">Train &amp; Settings Drawer</span>
           </div>
-          <h3>Train Custom Signs</h3>
+          <h3>Record Your Own Custom Signs &amp; Manage Data</h3>
           <ol class="guide-steps">
-            <li>Click <strong>Train &amp; Settings</strong> (the camera stays clear so you can see yourself).</li>
-            <li>Pick a word or add a custom word, then tag <strong>Right hand</strong>, <strong>Left hand</strong>, or <strong>Face</strong>.</li>
-            <li>Choose a <strong>Recording duration</strong> (1.5s–10s) and click <strong>● Record Reference</strong>.</li>
-            <li>Record <strong>2–3 takes</strong> per sign for best accuracy, and back up anytime with <strong>Export JSON</strong>.</li>
+            <li><strong>Open Settings:</strong> Click <strong>Train &amp; Settings</strong> in the top bar (or <strong>Train &amp; API</strong> inside the workspace). Make sure your camera is turned on first if you want to record new signs.</li>
+            <li><strong>Pick or create a word:</strong> Choose a word from the <strong>Word</strong> dropdown, or type a new word (like <code>NAMASTE</code> or <code>WATER</code>) into <strong>Add a custom word</strong> and click <strong>+ Add word</strong>.</li>
+            <li><strong>Tag which body parts matter:</strong> Check <strong>Right hand matters</strong>, <strong>Left hand matters</strong>, and/or <strong>Face / head position matters</strong>. Only the checked parts are used during matching (for instance, check <strong>Face</strong> when a sign touches your cheek or forehead, and leave unused hands unchecked).</li>
+            <li><strong>Record the sign:</strong> Choose a <strong>Recording duration</strong> (<code>1.5 seconds</code> to <code>10 seconds</code> — <code>2 seconds</code> works best for most signs), click <strong>● Record Reference</strong>, and perform the sign smoothly until recording finishes.</li>
+            <li><strong>Record 2–3 takes &amp; manage takes:</strong> Repeating a sign 2–3 times gives much more reliable matching. In the list below, click <strong>Undo last</strong> to remove the latest take or <strong>Clear</strong> to reset a word.</li>
+            <li><strong>Back up, share, or enable Bhashini (optional):</strong> Under <strong>Training data</strong>, click <strong>⬇ Export JSON</strong> to save your trained signs to a file or <strong>⬆ Import JSON</strong> to load them on another device. At the top of Settings, you can also enter optional <strong>Bhashini User ID &amp; API Key</strong> credentials for Government of India translation and speech across 22 Indian languages.</li>
           </ol>
+        </article>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <div class="guide-block-head">
+        <h2>Quick Tips for Best Accuracy</h2>
+        <p>Simple habits that noticeably improve sign recognition and playback.</p>
+      </div>
+      <div class="guide-grid-2">
+        <article class="feature-card">
+          <h3>Good Lighting &amp; Clear Framing</h3>
+          <p>Sit facing a light source with your hands, shoulders, and face clearly inside the camera box so the tracking dots stay steady.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Pause Briefly Between Signs</h3>
+          <p>Hold each sign cleanly for a moment and lower or relax your hands slightly before starting the next sign, especially when repeating the same sign twice.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Record 2–3 Takes in Your Own Style</h3>
+          <p>Built-in presets are great for trying out <code>HELLO</code>, <code>HELP</code>, <code>A–Z</code>, and <code>0–10</code>, but recording 2–3 takes yourself adapts matching to your own camera angle and hand posture.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Edit Text Before Generating</h3>
+          <p>You can fix, delete, or add any missing words right inside <strong>Recognized Output</strong> before clicking <strong>✨ Generate Sentence</strong>.</p>
         </article>
       </div>
     </div>
@@ -339,9 +381,9 @@
   <div class="container">
     <div class="workspace-top-bar">
       <div class="workspace-title-group">
-        <span class="eyebrow">Unified Browser Holistic Tracking &amp; Two-Way Translation</span>
-        <h1>Live SignSpeak Translator Workspace</h1>
-        <p class="workspace-subtitle">Shared MediaPipe Holistic Landmarker tracks hands, pose, and face directly in your browser for real-time ISL recognition, translation, speech synthesis, and reverse ISL playback.</p>
+        <span class="eyebrow">Easy Two-Way Translator</span>
+        <h1>Sign &amp; Speech Translator</h1>
+        <p class="workspace-subtitle">Turn live hand signs into natural sentences and voice — or speak and type back in sign language.</p>
       </div>
 
       <div class="workspace-controls-bar">
@@ -353,6 +395,30 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
           <span>Train &amp; API</span>
         </button>
+      </div>
+    </div>
+
+    <div class="quick-steps-strip" aria-label="Quick start steps">
+      <div class="quick-step-item">
+        <span class="quick-step-num" aria-hidden="true">1</span>
+        <div class="quick-step-copy">
+          <strong>Turn Camera On</strong>
+          <span>Allow webcam access in your browser</span>
+        </div>
+      </div>
+      <div class="quick-step-item">
+        <span class="quick-step-num" aria-hidden="true">2</span>
+        <div class="quick-step-copy">
+          <strong>Start Recognizing</strong>
+          <span>Perform signs and watch words appear</span>
+        </div>
+      </div>
+      <div class="quick-step-item">
+        <span class="quick-step-num" aria-hidden="true">3</span>
+        <div class="quick-step-copy">
+          <strong>Generate &amp; Listen</strong>
+          <span>Turn words into a sentence &amp; speak</span>
+        </div>
       </div>
     </div>
 
@@ -379,15 +445,20 @@
               <div class="camera-off-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               </div>
-              <h4>Camera is Off</h4>
-              <p>Keep your camera off when not in use. Click below whenever you're ready to track hands or record signs.</p>
+              <h4>Ready When You Are</h4>
+              <p>Turn on your camera when you're ready to translate signs. Your video always stays private on your device.</p>
               <button type="button" id="cameraOverlayOnBtn" class="primary">📷 Turn Camera On</button>
             </div>
           </div>
 
           <div class="camera-footer-box">
-            <label class="checkline"><input type="checkbox" id="mirrorFixToggle" checked> Mirror fix (fallback — only used if your shoulders aren't visible to the camera)</label>
-            <small class="hint">Hand identity is normally figured out automatically from your pose (much more reliable). This toggle only matters if the camera is framed so tight that your shoulders aren't visible.</small>
+            <details class="camera-options-details">
+              <summary>Camera framing &amp; mirror options</summary>
+              <div class="camera-options-body">
+                <label class="checkline"><input type="checkbox" id="mirrorFixToggle" checked> Mirror fix (fallback — only used if your shoulders aren't visible to the camera)</label>
+                <small class="hint">Left and right hands are detected automatically when your shoulders are visible. Only change this if you frame tightly on just your hands.</small>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -494,10 +565,11 @@
               <h3>Your Sentence</h3>
               <span class="status-line" id="micStatus">Mic idle</span>
             </div>
+            <p class="voice-helper-note">Speak or type simple words like <code>HELLO HELP</code>, then click <strong>Play in Sign Language</strong>.</p>
             <div class="row">
               <button id="micBtn" class="primary">🎤 Speak</button>
             </div>
-            <textarea id="sentenceInput" class="sentence-textarea" placeholder="Type or speak a sentence using words from your trained vocabulary, e.g. HELLO HELP WATER"></textarea>
+            <textarea id="sentenceInput" class="sentence-textarea" placeholder="Type or speak words to play as signs, e.g. HELLO HELP"></textarea>
             <div id="wordBreakdown" class="word-breakdown"></div>
             <div class="row">
               <button id="playBtn" class="primary">▶ Play in Sign Language</button>
@@ -524,10 +596,16 @@
         <div class="footer-brand-lockup">
           <span class="brand-badge brand-badge-sm" aria-hidden="true">
             <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="#16C7E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="footerHandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#C084FC"/>
+                  <stop offset="100%" stop-color="#F472B6"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" stroke="url(#footerHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" stroke="url(#footerHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" stroke="url(#footerHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="url(#footerHandGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
           <span class="footer-title">SignSpeak India</span>
@@ -627,14 +705,25 @@
   <h3>Training data</h3>
   <p class="desc">The same recorded signs power both directions. Export to share with teammates, or back up before clearing.</p>
   <div class="row">
-    <button id="exportBtn">⬇ Export JSON</button>
-    <label class="file-btn">
+    <button type="button" id="exportBtn">⬇ Export JSON</button>
+    <button type="button" id="copyExportBtn" class="ghost">📋 Copy JSON</button>
+    <label for="importInput" class="file-btn">
       ⬆ Import JSON
-      <input id="importInput" type="file" accept="application/json" style="display:none;">
+      <input id="importInput" type="file" accept=".json,application/json,text/json" class="sr-only-file">
     </label>
   </div>
+  <div class="status-line training-data-status" id="trainingDataStatus" role="status" aria-live="polite"></div>
+  <div class="paste-import-box">
+    <details class="camera-options-details" id="pasteImportDetails">
+      <summary>Or paste exported JSON manually</summary>
+      <div class="camera-options-body">
+        <textarea id="pasteImportInput" class="paste-import-textarea" placeholder="Paste your SignSpeak JSON here if file upload is blocked..."></textarea>
+        <button type="button" id="pasteImportBtn" class="primary btn-sm">Import Pasted JSON</button>
+      </div>
+    </details>
+  </div>
   <div class="row">
-    <button id="clearAllBtn" class="danger">Clear all references</button>
+    <button type="button" id="clearAllBtn" class="danger">Clear all references</button>
   </div>
 </aside>
 

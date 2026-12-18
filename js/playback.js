@@ -15,9 +15,9 @@ const HAND_SCALE = 70;
 const FACE_SCALE = 46;
 
 const NEON = {
-  left: "#FFC15E",   // neon amber
-  right: "#4CEBD8",  // neon cyan
-  face: "#FF6FC8"    // neon pink
+  left: "#FBBF24",   // warm gold
+  right: "#C084FC",  // luminous lavender-purple
+  face: "#F472B6"    // vibrant rose-pink
 };
 
 const HAND_BONES = [
@@ -149,7 +149,7 @@ export function createPlaybackEngine({ canvasEl }) {
   }
 
   function drawFrame(frame, meta) {
-    ctx.fillStyle = "#071426";
+    ctx.fillStyle = "#130B24";
     ctx.fillRect(0, 0, W, H);
     const anchors = anchorsFor(meta, frame, W, H);
     if (meta.left) drawHand(frame.left, anchors.left, NEON.left);
@@ -175,7 +175,7 @@ export function createPlaybackEngine({ canvasEl }) {
       onWordStart?.(word, take.meta);
       await playFrames(take.frames, take.meta);
     }
-    ctx.fillStyle = "#071426";
+    ctx.fillStyle = "#130B24";
     ctx.fillRect(0, 0, W, H);
   }
 
